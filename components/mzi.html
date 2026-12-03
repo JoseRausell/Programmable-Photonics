@@ -133,6 +133,23 @@ select.sm{background:#fff;color:var(--text);border:1px solid var(--text);border-
 .selbox{border-color:#d9b46a;background:#f7f0e0;border-radius:0}
 .tabs button.on{background:#f6e4dd}
 </style>
+<style id="mobile-fix">
+.theory{grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr))}
+.theory>*,.grid>*,.card{min-width:0}
+.eq{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.th canvas,.th svg,.th img{max-width:100%}
+.th table{display:block;overflow-x:auto;max-width:100%}
+@media (max-width:700px){
+  html,body{overflow-x:hidden}
+  .card.span2:has(#cNet),.card.span2:has(#cSch),.card.span2:has(#cMesh){overflow-x:auto;-webkit-overflow-scrolling:touch}
+  #cNet,#cSch,#cMesh{min-width:620px}
+  #cMesh{height:420px!important}
+  .seg,.tabs{flex-wrap:wrap}
+  .fig-row,.row{flex-wrap:wrap}
+  h1{font-size:clamp(30px,8.5vw,44px)!important;line-height:1.15!important}
+  .eq{font-size:15px}
+}
+</style>
 </head>
 <body>
 <header>
@@ -528,7 +545,7 @@ function drawPlot() {
     const xv = x0 + (S.hover.x - m.l) / pw * (x1 - x0), P = mode.P(xv);
     if (isFinite(P)) {
       const th = trans(P);
-      ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(S.hover.x, m.t); ctx.lineTo(S.hover.x, m.t + ph); ctx.stroke();
+      ctx.strokeStyle = 'rgba(31,29,26,0.35)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(S.hover.x, m.t); ctx.lineTo(S.hover.x, m.t + ph); ctx.stroke();
       const lines = [
         `I = ${f3(Phys.IfromP(P))} mA   V = ${f3(Phys.VfromP(P))} V   P = ${f3(P)} mW`,
         `heater adds ${(P / S.Ppi).toFixed(2)}π   ${S.cfg === 'dual' ? 'Δφ' : 'φ₁'} = ${(th.ph / PI).toFixed(2)}π`,
@@ -854,7 +871,7 @@ function draw3D(time) {
   ctx.fillStyle = '#8b98a9';
   ctx.fillText(S.cfg === 'u2' ? `φ_in ${(t.p2 / PI).toFixed(2)}π · φ_out ${(t.p3 / PI).toFixed(2)}π, ${(t.p4 / PI).toFixed(2)}π` : isFull() ? `φ_in = ${(t.p2 / PI).toFixed(2)}π · φ_out = ${(t.p3 / PI).toFixed(2)}π` : S.cfg === 'intext' ? `external φ_ext = ${(t.p2 / PI).toFixed(2)}π` : S.cfg === 'dual' ? `φ₁ = ${(t.p1 / PI).toFixed(2)}π · φ₂ = ${(t.p2 / PI).toFixed(2)}π` : `heater adds ${(o1.P / S.Ppi).toFixed(2)}π`, cx + R + 18, cy + 10);
   ctx.fillStyle = 'rgba(80,74,64,0.85)'; ctx.textAlign = 'right'; ctx.textBaseline = 'top';
-  ctx.fillText('drag: rotate · wheel: zoom · double-click: reset', w - 10, 8);
+  ctx.fillText(w < 560 ? 'drag · zoom' : 'drag: rotate · wheel: zoom · double-click: reset', w - 10, w < 560 ? 24 : 8);
 }
 // camera interaction
 let drag3 = null;

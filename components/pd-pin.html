@@ -128,6 +128,23 @@ select.sm{background:#fff;color:var(--text);border:1px solid var(--text);border-
 .selbox{border-color:#d9b46a;background:#f7f0e0;border-radius:0}
 .tabs button.on{background:#f6e4dd}
 </style>
+<style id="mobile-fix">
+.theory{grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr))}
+.theory>*,.grid>*,.card{min-width:0}
+.eq{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.th canvas,.th svg,.th img{max-width:100%}
+.th table{display:block;overflow-x:auto;max-width:100%}
+@media (max-width:700px){
+  html,body{overflow-x:hidden}
+  .card.span2:has(#cNet),.card.span2:has(#cSch),.card.span2:has(#cMesh){overflow-x:auto;-webkit-overflow-scrolling:touch}
+  #cNet,#cSch,#cMesh{min-width:620px}
+  #cMesh{height:420px!important}
+  .seg,.tabs{flex-wrap:wrap}
+  .fig-row,.row{flex-wrap:wrap}
+  h1{font-size:clamp(30px,8.5vw,44px)!important;line-height:1.15!important}
+  .eq{font-size:15px}
+}
+</style>
 </head>
 <body>
 <header>
@@ -526,7 +543,7 @@ function draw3D(time) {
   label3D(ctx, C, [0, 0, 1.9], `Ge · L = ${S.L.toFixed(1)} µm · absorbed ${(r.etaAbs * 100).toFixed(1)} %`, '#a8720c');
   label3D(ctx, C, [Lh + 2.1, 0, 1.9], `I = ${(r.Iph * 1e3).toFixed(3)} mA`, '#2c7a4b');
   label3D(ctx, C, [0, -gw / 2 - 1.6, 0.9], 'p contact', '#c9a75a'); label3D(ctx, C, [Lh + 2.1, 2.2, 1.5], 'GSG pads', '#2b2925');
-  ctx.fillStyle = 'rgba(80,74,64,0.85)'; ctx.font = FONT; ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillText('drag: rotate · wheel: zoom · double-click: reset', w - 10, 8);
+  ctx.fillStyle = 'rgba(80,74,64,0.85)'; ctx.font = FONT; ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillText(w < 560 ? 'drag · zoom' : 'drag: rotate · wheel: zoom · double-click: reset', w - 10, w < 560 ? 24 : 8);
   ctx.textAlign = 'left'; ctx.fillText('vertical PIN: p-Si slab, intrinsic Ge, n+ Ge top · not to scale', 10, 8);
 }
 /* ------------------------------------------------ controls */

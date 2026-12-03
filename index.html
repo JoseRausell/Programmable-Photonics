@@ -102,6 +102,10 @@ a.comp:hover h3{color:var(--accent)}
 footer{border-top:3px double var(--ink);font-style:italic}
 @media (max-width:760px){.comp{flex-direction:column}.comp .ill{width:100%}}
 </style>
+<style id="mobile-fix">
+@media (max-width:900px){.hero .wrap{grid-template-columns:1fr;gap:24px;padding-top:36px;padding-bottom:32px}.hero h1{font-size:clamp(38px,11vw,58px)}}
+@media (max-width:760px){.comp{flex-direction:column;gap:14px}.comp .ill{width:100%}.comp .badge{position:static;align-self:flex-start;order:2;margin-bottom:-6px}.filters,.toolbar{flex-wrap:wrap;gap:10px}}
+</style>
 </head>
 <body>
 

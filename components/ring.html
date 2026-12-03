@@ -118,6 +118,23 @@ select.sm{background:#fff;color:var(--text);border:1px solid var(--text);border-
 .selbox{border-color:#d9b46a;background:#f7f0e0;border-radius:0}
 .tabs button.on{background:#f6e4dd}
 </style>
+<style id="mobile-fix">
+.theory{grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr))}
+.theory>*,.grid>*,.card{min-width:0}
+.eq{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.th canvas,.th svg,.th img{max-width:100%}
+.th table{display:block;overflow-x:auto;max-width:100%}
+@media (max-width:700px){
+  html,body{overflow-x:hidden}
+  .card.span2:has(#cNet),.card.span2:has(#cSch),.card.span2:has(#cMesh){overflow-x:auto;-webkit-overflow-scrolling:touch}
+  #cNet,#cSch,#cMesh{min-width:620px}
+  #cMesh{height:420px!important}
+  .seg,.tabs{flex-wrap:wrap}
+  .fig-row,.row{flex-wrap:wrap}
+  h1{font-size:clamp(30px,8.5vw,44px)!important;line-height:1.15!important}
+  .eq{font-size:15px}
+}
+</style>
 </head>
 <body>
 <header>
@@ -518,7 +535,7 @@ function drawPlot() {
   // hover
   if (S.hover && S.hover.x > m.l && S.hover.x < m.l + pw && S.hover.y > m.t && S.hover.y < m.t + ph) {
     const xv = sw.x0 + (S.hover.x - m.l) / pw * (sw.x1 - sw.x0), q = resp(sw.phi(xv));
-    ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(S.hover.x, m.t); ctx.lineTo(S.hover.x, m.t + ph); ctx.stroke();
+    ctx.strokeStyle = 'rgba(31,29,26,0.35)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(S.hover.x, m.t); ctx.lineTo(S.hover.x, m.t + ph); ctx.stroke();
     const lines = [
       sw.kind === 'lam' ? `λ = ${xv.toFixed(4)} nm` : (S.xI === 'I' ? `I = ${xv.toFixed(3)} mA  (P = ${f3(Pel(xv))} mW)` : `P = ${f3(xv)} mW  (I = ${f3(Math.sqrt(xv / S.Rh))} mA)`),
       `φ mod 2π = ${(((sw.phi(xv) % (2 * PI)) + 2 * PI) % (2 * PI) / PI).toFixed(3)}π`,
@@ -812,7 +829,7 @@ function draw3D(time) {
   ctx.fillStyle = '#2b2925'; ctx.font = FONT; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   ctx.fillText(`round-trip phase φ mod 2π = ${(pm / PI).toFixed(3)}π`, cxd + R + 18, cyd - 8);
   ctx.fillStyle = '#8b98a9'; ctx.fillText('green dot = resonance (φ = 2πm)', cxd + R + 18, cyd + 10);
-  ctx.fillStyle = 'rgba(80,74,64,0.85)'; ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillText('drag: rotate · wheel: zoom · double-click: reset', w - 10, 8);
+  ctx.fillStyle = 'rgba(80,74,64,0.85)'; ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillText(w < 560 ? 'drag · zoom' : 'drag: rotate · wheel: zoom · double-click: reset', w - 10, w < 560 ? 24 : 8);
   ctx.textAlign = 'left'; ctx.fillText('geometry rescaled to fit the view', 10, 8);
 }
 let drag3 = null;
