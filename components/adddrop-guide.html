@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The add-drop ring, step by step</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<div class="page">
+<nav><a href="../index.html">← Interactive lab</a></nav>
+
+<h1>The add-drop ring, step by step</h1>
+<p class="byline">A ring between two waveguides, picking one wavelength out of many.</p>
+
+<p>Add a second waveguide on the other side of a ring and the light that builds up at resonance has somewhere to go. Instead of just disappearing from the input bus, it is handed over to the second bus, the drop port. Every other wavelength passes by untouched. This makes the add-drop ring a wavelength filter: in a WDM link it picks one channel out of many, and in the reverse direction it adds a channel through the add port.</p>
+
+<h2>Through and drop</h2>
+<p>With self-couplings r<sub>1</sub> and r<sub>2</sub> to the two buses and a round-trip amplitude a, the powers at the two outputs are</p>
+<p class="eq">T<sub>through</sub> = (r<sub>2</sub>²a² − 2r<sub>1</sub>r<sub>2</sub>a cos φ + r<sub>1</sub>²) / D, &nbsp;&nbsp; T<sub>drop</sub> = (1 − r<sub>1</sub>²)(1 − r<sub>2</sub>²) a / D</p>
+<p>with D = 1 − 2r<sub>1</sub>r<sub>2</sub>a cos φ + (r<sub>1</sub>r<sub>2</sub>a)². Start with the same coupling to both buses.</p>
+<figure>
+<canvas id="f1a" height="190"></canvas>
+<canvas id="f1b" height="260"></canvas>
+<div class="ctl"><label>Coupling to each bus κ² <input id="s1" type="range" min="0.2" max="20" step="0.1" value="4"></label><span class="val" id="o1"></span></div>
+<figcaption>Top: the ring at resonance. Bottom: through (black) and drop (red) around the resonance near 1550 nm. Ring radius 10 µm, 3 dB/cm loss.</figcaption>
+</figure>
+<p>With κ² = <span class="v" id="t1a"></span> on both sides, the drop port collects <span class="v" id="t1b"></span> of the power at resonance, over a bandwidth of <span class="v" id="t1c"></span>. Stronger coupling widens the passband and lets more light through to the drop, because the light spends fewer round trips in the ring and loses less on the way. Weaker coupling gives a narrower filter but a lossier one.</p>
+
+<h2>Balancing the two couplings</h2>
+<p>The through port goes to zero at resonance only if the light leaving the ring towards the input bus exactly cancels the light passing by. This critical condition is r<sub>1</sub> = r<sub>2</sub>a: the drop coupler, together with the loss, must take out of the ring exactly what the input coupler puts in.</p>
+<figure>
+<canvas id="f2" height="270"></canvas>
+<div class="ctl"><label>Drop-side coupling κ<sub>2</sub>² <input id="s2" type="range" min="0.5" max="12" step="0.1" value="2"></label><span class="val" id="o2"></span></div>
+<figcaption>Through (black) and drop (red) at resonance against the drop-side coupling, with the input-side coupling fixed at κ<sub>1</sub>² = 4 %. The dot marks the current setting.</figcaption>
+</figure>
+<p>With κ<sub>2</sub>² = <span class="v" id="t2a"></span>, the through port keeps <span class="v" id="t2b"></span> and the drop port receives <span class="v" id="t2c"></span>. The through port vanishes when κ<sub>2</sub>² is slightly <i>smaller</i> than κ<sub>1</sub>², about <span class="v" id="t2d"></span>, because the ring loss does part of the work of the second coupler.</p>
+
+<h2>Picking a channel</h2>
+<p>A heater on the ring moves its resonance, so the same ring can be tuned to drop any of several channels. Here four lasers spaced by 0.8 nm (100 GHz) share the input bus.</p>
+<figure>
+<canvas id="f3" height="280"></canvas>
+<div class="ctl"><label>Ring temperature rise ΔT <input id="s3" type="range" min="0" max="40" step="0.1" value="2.9"></label><span class="val" id="o3"></span></div>
+<figcaption>Drop response of the ring (red curve) and the power each channel delivers to the drop port (bars). Couplings κ² = 4 % on both sides.</figcaption>
+</figure>
+<p>At ΔT = <span class="v" id="t3a"></span>, the drop port carries mostly <span class="v" id="t3b"></span>; the strongest unwanted channel arrives <span class="v" id="t3c"></span> below it. Between channels the ring drops nothing useful, which is why a tunable filter needs a calibrated heater to land on the right wavelength.</p>
+
+<p class="next"><a href="adddrop.html">Open the complete add-drop simulator →</a></p>
+<p class="note">Model: 10 µm radius, n<sub>eff</sub> = 2.44 and n<sub>g</sub> = 4.2 at 1550 nm, 3 dB/cm loss, dn/dT = 1.86 × 10⁻⁴ K⁻¹. The complete simulator adds backscattering, the add port and racetrack geometries.</p>
+<footer>Part of the Programmable Photonics interactive lab.</footer>
+</div>
+<script src="guide.js"></script>
+<script>
+(() => {
+const { PI, C, fig, slider, set, fmt, plot, label, guide, start } = G;
+const L0 = 1.55, NEFF = 2.44, NG = 4.2, DNDT = 1.86e-4;
+const MORD = Math.round(NEFF * 2 * PI * 10 / L0), LR = MORD * L0 / NEFF;
+const neff = l => NEFF - (NG - NEFF) * (l - L0) / L0;
+const A = Math.pow(10, -3 * LR * 1e-4 / 20);
+function ad(l, k1, k2, dT = 0) { const r1 = Math.sqrt(1 - k1), r2 = Math.sqrt(1 - k2), ph = 2 * PI * (neff(l) + DNDT * dT) * LR / l, c = Math.cos(ph);
+  const D = 1 - 2 * r1 * r2 * A * c + (r1 * r2 * A) ** 2; return { th: (r2 * r2 * A * A - 2 * r1 * r2 * A * c + r1 * r1) / D, dr: (1 - r1 * r1) * (1 - r2 * r2) * A / D }; }
+const bw = (k1, k2) => { const pk = ad(L0, k1, k2).dr; let d = 0; while (d < 3e-3 && ad(L0 + d, k1, k2).dr > pk / 2) d += 1e-7; return 2 * d * 1e6; }; // pm
+const nm = v => (v * 1000).toFixed(1);
+let k1 = 0.04, k22 = 0.02, dT3 = 2.9;
+
+const F1a = fig('f1a', f => {
+  const { ctx, W, H } = f, r = ad(L0, k1, k1), cx0 = W / 2, R = Math.min(48, H * 0.26), yT = H * 0.22, yB = yT + 2 * R + 14 + 6;
+  const build = Math.min(1, (r.dr / ((1 - Math.sqrt(1 - k1) ** 2) || 1)) / 30);
+  ctx.lineWidth = 7; ctx.strokeStyle = C.si; ctx.beginPath(); ctx.arc(cx0, (yT + yB) / 2, R, 0, 2 * PI); ctx.stroke();
+  const inside = k1 > 0 ? r.dr / k1 : 0, lv = Math.min(1, inside / 25);
+  ctx.strokeStyle = `rgba(208,48,42,${0.15 + 0.85 * Math.sqrt(lv)})`; ctx.lineWidth = 1.2 + 5 * lv; ctx.beginPath(); ctx.arc(cx0, (yT + yB) / 2, R, 0, 2 * PI); ctx.stroke();
+  guide(ctx, [[60, yT], [cx0, yT]], 1); guide(ctx, [[cx0, yT], [W - 60, yT]], r.th);
+  guide(ctx, [[W - 60, yB], [cx0, yB]], 0); guide(ctx, [[cx0, yB], [60, yB]], r.dr);
+  label(ctx, 'in', 52, yT, 'right', 'middle', C.ink); label(ctx, fmt.pct(r.th), W - 52, yT - 8, 'left', 'middle', C.ink); label(ctx, 'through', W - 52, yT + 9, 'left');
+  label(ctx, fmt.pct(r.dr), 52, yB - 8, 'right', 'middle', C.ink); label(ctx, 'drop', 52, yB + 9, 'right'); label(ctx, 'add', W - 52, yB, 'left');
+});
+const F1b = fig('f1b', f => plot(f, { x0: L0 - 0.0015, x1: L0 + 0.0015, y0: 0, y1: 1, xlabel: 'wavelength (nm)', ylabel: 'transmission', xfmt: v => (v * 1000).toFixed(1),
+  series: [{ name: 'through', color: C.ink, f: l => ad(l, k1, k1).th, n: 900 }, { name: 'drop', color: C.light, f: l => ad(l, k1, k1).dr, n: 900 }] }));
+const up1 = slider('s1', v => { k1 = v / 100; set('o1', v.toFixed(1) + ' %'); set('t1a', v.toFixed(1) + ' %'); set('t1b', fmt.pct(ad(L0, k1, k1).dr)); set('t1c', bw(k1, k1).toFixed(0) + ' pm'); F1a.redraw(); F1b.redraw(); });
+
+const K1F = 0.04, r1F = Math.sqrt(1 - K1F), k2crit = 1 - (r1F / A) ** 2;
+const F2 = fig('f2', f => plot(f, { x0: 0.5, x1: 12, y0: 0, y1: 1, xlabel: 'drop-side coupling κ₂² (%)', ylabel: 'power at resonance',
+  series: [{ name: 'through', color: C.ink, f: k => ad(L0, K1F, k / 100).th }, { name: 'drop', color: C.light, f: k => ad(L0, K1F, k / 100).dr }],
+  vlines: [{ x: k2crit * 100, color: C.grey, label: 'critical' }], marker: [[k22 * 100, ad(L0, K1F, k22).th, C.ink], [k22 * 100, ad(L0, K1F, k22).dr, C.light]] }));
+const up2 = slider('s2', v => { k22 = v / 100; const r = ad(L0, K1F, k22); set('o2', v.toFixed(1) + ' %'); set('t2a', v.toFixed(1) + ' %'); set('t2b', fmt.pct(r.th)); set('t2c', fmt.pct(r.dr)); set('t2d', (k2crit * 100).toFixed(2) + ' %'); F2.redraw(); });
+
+const CH = [1.5494, 1.5502, 1.5510, 1.5518], SHIFT = L0 * DNDT / NG; // µm per K
+// put the cold resonance just below channel 1
+const OFF = CH[0] - 0.0002 - L0;
+const drop = (l, dT) => ad(l - OFF, 0.04, 0.04, dT).dr;
+const F3 = fig('f3', f => plot(f, { x0: 1.5488, x1: 1.5524, y0: 0, y1: 1, xlabel: 'wavelength (nm)', ylabel: 'drop power', xfmt: v => (v * 1000).toFixed(1),
+  bars: CH.map(c => ({ x: c, w: 0.00012, y: drop(c, dT3), color: 'rgba(22,22,22,0.75)' })),
+  series: [{ color: C.light, f: l => drop(l, dT3), n: 1600 }], vlines: CH.map((c, i) => ({ x: c, color: C.grey, dash: [2, 3], label: 'ch ' + (i + 1) })) }));
+const up3 = slider('s3', v => { dT3 = v; set('o3', v.toFixed(1) + ' K'); set('t3a', v.toFixed(1) + ' K');
+  const p = CH.map(c => drop(c, v)), i = p.indexOf(Math.max(...p)), others = p.filter((_, j) => j !== i), o = Math.max(...others);
+  set('t3b', p[i] > 0.05 ? 'channel ' + (i + 1) + ' (' + fmt.pct(p[i], 0) + ')' : 'no channel (the resonance sits between them)');
+  set('t3c', p[i] > 0.05 ? (10 * Math.log10(p[i] / Math.max(o, 1e-9))).toFixed(1) + ' dB' : '—'); F3.redraw(); });
+
+start(up1, up2, up3);
+})();
+</script>
+</body>
+</html>

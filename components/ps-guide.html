@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The thermo-optic phase shifter, step by step</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<div class="page">
+<nav><a href="../index.html">← Interactive lab</a></nav>
+
+<h1>The thermo-optic phase shifter, step by step</h1>
+<p class="byline">How a strip of metal on top of a waveguide sets the phase of the light, and what it costs.</p>
+
+<p>Every tunable element in a silicon programmable circuit ends up as a phase shift. The simplest and most common way to get one is to heat the waveguide: a thin metal resistor runs above it, current flows, and the silicon underneath warms up. This page goes through the numbers behind that idea: how much temperature you need, where the power goes, how much it leaks to the neighbours and how fast it reacts.</p>
+
+<h2>Temperature changes the phase</h2>
+<p>The refractive index of silicon rises with temperature, by dn/dT ≈ 1.86 × 10⁻⁴ per kelvin near 1550 nm. Light crossing a heated section of length L picks up an extra phase</p>
+<p class="eq">Δφ = (2π / λ) · (dn/dT) · ΔT · L</p>
+<p>For a π shift the product ΔT·L has to reach λ / (2 dn/dT) ≈ 4170 K·µm, whatever the heater looks like. A longer heater needs a smaller temperature rise.</p>
+<figure>
+<canvas id="f1" height="270"></canvas>
+<div class="ctl"><label>Heater length L <input id="s1" type="range" min="20" max="500" step="1" value="100"></label><span class="val" id="o1"></span></div>
+<figcaption>Temperature rise of the waveguide core needed for a π phase shift, against heater length.</figcaption>
+</figure>
+<p>A <span class="v" id="t1a"></span> heater needs the core to warm up by <span class="v" id="t1b"></span>. Short heaters save space but run hot, which stresses the metal and spreads more heat around.</p>
+
+<h2>Where the heat goes</h2>
+<p>The heater sits in the oxide cladding, a short distance above the core. Heat flows down through the buried oxide into the silicon substrate, which stays at room temperature. A good approximation for the cross-section is a line source above a cold plane: the temperature at any point follows from the source and its mirror image below the substrate surface.</p>
+<figure>
+<canvas id="f2" height="300"></canvas>
+<div class="ctl"><label>Heater–core distance <input id="s2" type="range" min="0.5" max="3" step="0.05" value="1.5"></label><span class="val" id="o2"></span></div>
+<figcaption>Temperature in the cross-section, from hot (dark red) to the substrate temperature (white). The core sits on 2 µm of buried oxide; the heater is the gold bar.</figcaption>
+</figure>
+<p>With the heater <span class="v" id="t2a"></span> above the core, the core reaches <span class="v" id="t2b"></span> of the temperature rise just under the heater, and a π shift costs P<sub>π</sub> ≈ <span class="v" id="t2c"></span>. The length cancels out: a longer heater spreads the same power over more waveguide, so P<sub>π</sub> depends on the cross-section, not on L.</p>
+<p>Moving the heater closer makes it more efficient, but metal close to the optical mode absorbs light. Typical designs keep 1 to 2 µm of oxide in between. Etching trenches on both sides of the waveguide, or removing the substrate under it, stops the heat from escaping sideways and downwards, and can bring P<sub>π</sub> down from tens of milliwatts to a few.</p>
+
+<h2>Thermal crosstalk</h2>
+<p>The heat does not stay above one waveguide. A neighbour at a distance p also warms up and picks up an unwanted phase. In a dense mesh this crosstalk couples the settings of nearby units and has to be corrected during calibration.</p>
+<figure>
+<canvas id="f3" height="270"></canvas>
+<div class="ctl"><label>Waveguide pitch p <input id="s3" type="range" min="2" max="60" step="0.5" value="10"></label><span class="val" id="o3"></span></div>
+<figcaption>Phase picked up by a neighbouring waveguide, as a fraction of the phase of the heated one, for the heater distance chosen above.</figcaption>
+</figure>
+<p>At a pitch of <span class="v" id="t3a"></span>, the neighbour receives <span class="v" id="t3b"></span> of the phase. When the heated unit is set to π, the neighbour shifts by <span class="v" id="t3c"></span>. Because the substrate sinks the heat, the crosstalk falls off quickly once p is a few times larger than the oxide thickness.</p>
+
+<h2>How fast it responds</h2>
+<p>Heating and cooling take time. To first order the core temperature follows a step in heater power with a single time constant τ, which depends on how much material must warm up and how easily heat escapes. For heaters on standard silicon-on-insulator τ is around 10 µs; suspended or trenched heaters are more efficient but slower.</p>
+<figure>
+<canvas id="f4" height="270"></canvas>
+<div class="ctl"><label>Time constant τ <input id="s4" type="range" min="1" max="100" step="1" value="10"></label><span class="val" id="o4"></span></div>
+<figcaption>Phase after switching the heater on at t = 0 (black) and off again at t = 200 µs, normalized to the final value.</figcaption>
+</figure>
+<p>With τ = <span class="v" id="t4a"></span>, the phase goes from 10 % to 90 % of its final value in <span class="v" id="t4b"></span>, and the response to a sinusoidal drive falls by 3 dB at <span class="v" id="t4c"></span>. That is fast enough to reconfigure a circuit, but far too slow to modulate data, which is why programmable meshes use heaters for setting states and other effects for high-speed signals.</p>
+
+<p class="next"><a href="ps.html">Open the complete phase shifter simulator →</a></p>
+<p class="note">The cross-section uses the image method for a line source of heat above an isothermal substrate in uniform oxide (k = 1.4 W/m·K). It ignores the higher conductivity of the silicon core and the metal, so the numbers are estimates, close to measured values for simple heaters.</p>
+<footer>Part of the Programmable Photonics interactive lab.</footer>
+</div>
+<script src="guide.js"></script>
+<script>
+(() => {
+const { PI, C, fig, slider, set, fmt, plot, heatmap, label, start } = G;
+const DNDT = 1.86e-4, LAM = 1.55, K_PI = LAM / (2 * DNDT); // K·µm
+const HW = 2.11;              // core centre above substrate (µm)
+const KOX = 1.4e-6;           // W/(µm·K)
+let L1 = 100, d2 = 1.5, p3 = 10, tau = 10;
+
+const F1 = fig('f1', f => plot(f, { x0: 20, x1: 500, y0: 0, y1: 120, xlabel: 'heater length L (µm)', ylabel: 'ΔT for π (K)',
+  series: [{ color: C.ink, f: L => K_PI / L }], marker: [[L1, K_PI / L1, C.light]] }));
+const up1 = slider('s1', v => { L1 = v; set('o1', v + ' µm'); set('t1a', v + ' µm'); set('t1b', (K_PI / v).toFixed(1) + ' K'); F1.redraw(); });
+
+// line source at height h above isothermal plane y=0: T ∝ ln(((x²+(y+h)²)/(x²+(y−h)²))
+const Tn = (x, y, h) => Math.log((x * x + (y + h) * (y + h)) / (x * x + (y - h) * (y - h) + 0.04));
+const ratioCore = d => { const h = HW + d; return Tn(0, HW, h) / Tn(0, h - 0.25, h); };
+const Ppi = d => { const h = HW + d; const g = Math.log(((h + HW) ** 2) / ((h - HW) ** 2)); return K_PI * 4 * PI * KOX / g * 1000; }; // mW
+const xt = (p, d) => { const h = HW + d; return Math.log((p * p + (h + HW) ** 2) / (p * p + (h - HW) ** 2)) / Math.log(((h + HW) ** 2) / ((h - HW) ** 2)); };
+
+const F2 = fig('f2', f => {
+  const { ctx, W, H } = f, top = 7, wid = 16; // µm shown: x in [-8,8], y in [0,7]
+  const L = 40, R = 10, T = 10, B = 34, pw = W - L - R, ph = H - T - B, sc = Math.min(pw / wid, ph / top);
+  const ox = L + (pw - wid * sc) / 2, oy = T + (ph - top * sc) / 2;
+  const nx = 160, ny = 70, data = new Float32Array(nx * ny), h = HW + d2, Tmax = Tn(0, h - 0.25, h);
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const x = -wid / 2 + wid * (i + 0.5) / nx, y = top * (1 - (j + 0.5) / ny);
+    data[j * nx + i] = Math.max(0, Tn(x, y, h)) / Tmax;
+  }
+  heatmap(ctx, data, nx, ny, ox, oy, wid * sc, top * sc);
+  const X = x => ox + (x + wid / 2) * sc, Y = y => oy + (top - y) * sc;
+  ctx.fillStyle = '#e9e9e9'; ctx.fillRect(ox, Y(0), wid * sc, Math.min(14, H - Y(0) - 18));
+  label(ctx, 'silicon substrate (heat sink)', X(0), Y(0) + 7, 'center', 'middle');
+  ctx.strokeStyle = C.muted; ctx.setLineDash([3, 3]); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(ox, Y(2)); ctx.lineTo(ox + wid * sc, Y(2)); ctx.stroke(); ctx.setLineDash([]);
+  label(ctx, 'buried oxide', X(-wid / 2) + 4, Y(1), 'left'); label(ctx, 'oxide cladding', X(-wid / 2) + 4, Y(top - 0.4), 'left');
+  ctx.fillStyle = '#555'; ctx.fillRect(X(-0.25), Y(2.22), 0.5 * sc, 0.22 * sc); label(ctx, 'core', X(0.45), Y(2.11), 'left', 'middle', C.ink);
+  ctx.fillStyle = C.heat; ctx.fillRect(X(-1), Y(h + 0.1), 2 * sc, Math.max(3, 0.2 * sc)); label(ctx, 'heater', X(1.15), Y(h), 'left', 'middle', C.ink);
+  ctx.strokeStyle = C.ink; ctx.beginPath(); ctx.moveTo(X(-wid / 2), Y(0)); ctx.lineTo(X(wid / 2), Y(0)); ctx.stroke();
+  for (let v = -8; v <= 8; v += 4) label(ctx, v + ' µm', X(v), H - 12, 'center');
+});
+const up2 = slider('s2', v => { d2 = v; set('o2', v.toFixed(2) + ' µm'); set('t2a', v.toFixed(2) + ' µm'); set('t2b', fmt.pct(ratioCore(v), 0)); set('t2c', Ppi(v).toFixed(0) + ' mW'); F2.redraw(); F3.redraw(); up3(); });
+
+const F3 = fig('f3', f => plot(f, { x0: 2, x1: 60, y0: -4, y1: 0, log: true, xlabel: 'pitch p (µm)', ylabel: 'relative phase',
+  yticks: [[-4, '0.01 %'], [-3, '0.1 %'], [-2, '1 %'], [-1, '10 %'], [0, '100 %']],
+  series: [{ color: C.ink, f: p => xt(p, d2) }], marker: [[p3, xt(p3, d2), C.light]] }));
+const up3 = slider('s3', v => { p3 = v; const r = xt(v, d2); set('o3', v + ' µm'); set('t3a', v + ' µm'); set('t3b', fmt.pct(r, r < 0.01 ? 2 : 1)); set('t3c', (r * 180).toFixed(1) + '°'); F3.redraw(); });
+
+const step = t => t < 0 ? 0 : t < 200 ? 1 - Math.exp(-t / tau) : (1 - Math.exp(-200 / tau)) * Math.exp(-(t - 200) / tau);
+const F4 = fig('f4', f => plot(f, { x0: -20, x1: 420, y0: 0, y1: 1.05, xlabel: 'time (µs)', ylabel: 'phase / final',
+  yticks: [[0, '0'], [0.5, '0.5'], [1, '1']], series: [{ color: C.ink, f: step, n: 600 }, { color: C.heat, width: 1.4, dash: [5, 4], f: t => (t >= 0 && t < 200) ? 1 : 0, n: 600 }] }));
+const up4 = slider('s4', v => { tau = v; set('o4', v + ' µs'); set('t4a', v + ' µs'); set('t4b', (2.197 * v).toFixed(0) + ' µs'); const f3 = 1 / (2 * PI * v * 1e-6); set('t4c', f3 >= 1000 ? (f3 / 1000).toFixed(1) + ' kHz' : f3.toFixed(0) + ' Hz'); F4.redraw(); });
+
+start(up1, up2, up3, up4);
+})();
+</script>
+</body>
+</html>

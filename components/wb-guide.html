@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The microring weight bank, step by step</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<div class="page">
+<nav><a href="../index.html">← Interactive lab</a></nav>
+
+<h1>The microring weight bank, step by step</h1>
+<p class="byline">Multiplying and adding with light: one ring per input, one balanced detector for the sum.</p>
+
+<p>A neural network spends most of its time computing weighted sums, y = Σ w<sub>i</sub>x<sub>i</sub>. A microring weight bank does this optically. Each input x<sub>i</sub> is carried by a laser at its own wavelength, all multiplexed on one waveguide. A row of add-drop rings, one tuned near each wavelength, decides how much of each channel goes to the drop bus and how much stays on the through bus. A balanced photodetector subtracts the two buses, and because a photodiode adds up the power of every wavelength it receives, its current is the weighted sum.</p>
+
+<h2>One ring, one weight</h2>
+<p>For one channel, the ring sends a fraction D of the power to the drop port and leaves T on the through port. The balanced detector measures the difference, so the effective weight is</p>
+<p class="eq">w = D − T</p>
+<p>On resonance almost everything is dropped and w ≈ +1. Far from resonance everything passes and w ≈ −1. Tuning the ring with its heater moves w continuously between the two.</p>
+<figure>
+<canvas id="f1" height="280"></canvas>
+<div class="ctl"><label>Ring detuning from the channel <input id="s1" type="range" min="-300" max="300" step="1" value="60"></label><span class="val" id="o1"></span></div>
+<figcaption>Drop (red), through (grey) and the resulting weight w = D − T (black) against the detuning between the ring resonance and the laser. Rings with κ² = 4 % on both buses, 125 pm linewidth.</figcaption>
+</figure>
+<p>A detuning of <span class="v" id="t1a"></span> gives D = <span class="v" id="t1b"></span>, T = <span class="v" id="t1c"></span> and a weight of <span class="v" id="t1d"></span>. The weight is very sensitive near w = 0, where the resonance slope is steepest, so this is where calibration matters most.</p>
+
+<h2>Four channels, one sum</h2>
+<p>With four channels and four rings, each ring sets one weight, and the balanced detector returns the dot product of the input vector and the weight vector in a single step.</p>
+<figure>
+<canvas id="f2" height="280"></canvas>
+<div class="ctl"><button id="b2" type="button">New weights</button><span id="o2"></span></div>
+<figcaption>Inputs x<sub>i</sub> (grey), weights w<sub>i</sub> (red) and their products (black). The detector output is the sum of the black bars.</figcaption>
+</figure>
+<p>The optical result is <span class="v" id="t2a"></span>, against an exact value of <span class="v" id="t2b"></span>. The small difference comes from each ring also dropping a little of the neighbouring channels.</p>
+
+<h2>Channel spacing and crosstalk</h2>
+<p>A ring's resonance has Lorentzian tails, so it never fully ignores the other channels. The fraction of a neighbour that leaks into the drop port is roughly 1 / [1 + (2Δ/δλ)²] for a channel spacing Δ and a linewidth δλ. Packing channels closer saves bandwidth and laser count but costs accuracy.</p>
+<figure>
+<canvas id="f3" height="280"></canvas>
+<div class="ctl"><label>Channel spacing <input id="s3" type="range" min="1" max="12" step="0.1" value="4"></label><span class="val" id="o3"></span></div>
+<figcaption>Drop responses of the four rings (each tuned on its channel) with the channel positions marked. Spacing in units of the ring linewidth.</figcaption>
+</figure>
+<p>With channels <span class="v" id="t3a"></span> linewidths apart, each ring drops <span class="v" id="t3b"></span> of its nearest neighbours. For an error below 1 % the spacing has to be about five linewidths, which together with the ring's FSR sets how many channels, and so how many inputs, one weight bank can handle.</p>
+
+<p class="next"><a href="wb.html">Open the complete weight bank simulator →</a></p>
+<p class="note">The ring response uses the add-drop model of the ring guides (10 µm radius, 3 dB/cm loss); the dot product assumes identical rings, perfect detectors and incoherent addition of the channels in the photodiode.</p>
+<footer>Part of the Programmable Photonics interactive lab.</footer>
+</div>
+<script src="guide.js"></script>
+<script>
+(() => {
+const { PI, C, fig, slider, set, plot, start } = G;
+// add-drop ring in detuning units (pm), κ² = 4 % both buses
+const L0 = 1.55, NG = 4.2, NEFF = 2.44, MORD = Math.round(NEFF * 2 * PI * 10 / L0), LR = MORD * L0 / NEFF, A = Math.pow(10, -3 * LR * 1e-4 / 20);
+const r = Math.sqrt(0.96);
+const ring = dpm => { const ph = 2 * PI * NG * LR * (-dpm * 1e-6) / (L0 * L0), c = Math.cos(ph), D = 1 - 2 * r * r * A * c + (r * r * A) ** 2;
+  return { d: (1 - r * r) ** 2 * A / D, t: (r * r * A * A - 2 * r * r * A * c + r * r) / D }; };
+let FW = 0; { const pk = ring(0).d; let d = 0; while (ring(d).d > pk / 2) d += 0.1; FW = 2 * d; }
+const w = d => { const q = ring(d); return q.d - q.t; };
+let d1 = 60;
+const F1 = fig('f1', f => plot(f, { x0: -300, x1: 300, y0: -1, y1: 1, xlabel: 'detuning (pm)', ylabel: '',
+  yticks: [[-1, '−1'], [-0.5, '−0.5'], [0, '0'], [0.5, '0.5'], [1, '1']],
+  series: [{ name: 'drop', color: C.light, width: 1.4, f: d => ring(d).d }, { name: 'through', color: C.grey, width: 1.4, f: d => ring(d).t }, { name: 'weight', color: C.ink, f: w }],
+  marker: [[d1, w(d1), C.ink]] }));
+const up1 = slider('s1', v => { d1 = v; const q = ring(v); set('o1', v + ' pm'); set('t1a', v + ' pm'); set('t1b', q.d.toFixed(2)); set('t1c', q.t.toFixed(2)); set('t1d', (q.d - q.t).toFixed(2)); F1.redraw(); });
+
+// dot product with 4 channels spaced 6 linewidths; weights set by detunings; crosstalk from neighbours
+const X = [0.8, 0.3, 0.6, 0.9], SP = 6 * FW;
+let seed = 3; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+const detFor = wt => { let lo = 0, hi = 2000; for (let k = 0; k < 50; k++) { const m = (lo + hi) / 2; if (w(m) > wt) lo = m; else hi = m; } return (lo + hi) / 2; };
+let WT = [0.6, -0.4, 0.2, -0.7];
+const optical = () => { // each channel i sees all rings; drop/through compounded along the bus
+  let y = 0; for (let i = 0; i < 4; i++) { let thr = 1, dropSum = 0;
+    for (let k = 0; k < 4; k++) { const q = ring((i - k) * SP + detFor(WT[k])); dropSum += thr * q.d; thr *= q.t; }
+    y += X[i] * (dropSum - thr); } return y; };
+const exact = () => X.reduce((a, x, i) => a + x * WT[i], 0);
+const F2 = fig('f2', f => plot(f, { x0: 0.4, x1: 4.6, y0: -1, y1: 1, xlabel: 'channel', ylabel: '', xticks: [1, 2, 3, 4].map(i => [i, 'λ' + i]),
+  yticks: [[-1, '−1'], [-0.5, '−0.5'], [0, '0'], [0.5, '0.5'], [1, '1']],
+  bars: X.flatMap((x, i) => [{ x: i + 0.75, w: 0.22, y: x, base: 0, color: '#bdbdbd' }, { x: i + 1, w: 0.22, y: WT[i], base: 0, color: C.light }, { x: i + 1.25, w: 0.22, y: x * WT[i], base: 0, color: C.ink }]),
+  legendExtra: [{ name: 'input', color: '#bdbdbd' }, { name: 'weight', color: C.light }, { name: 'product', color: C.ink }] }));
+const up2 = () => { set('t2a', optical().toFixed(3)); set('t2b', exact().toFixed(3)); F2.redraw(); };
+G.$('b2').addEventListener('click', () => { WT = WT.map(() => +(1.75 * rnd() - 0.9).toFixed(2)); up2(); });
+
+let s3 = 4;
+const F3 = fig('f3', f => { const sp = s3 * FW, x0 = -1.2 * sp, x1 = 4.2 * sp;
+  plot(f, { x0, x1, y0: 0, y1: 1, xlabel: 'wavelength offset (pm)', ylabel: 'drop', xfmt: v => v.toFixed(0),
+    series: [0, 1, 2, 3].map(k => ({ color: k % 2 ? C.light : C.ink, width: 1.6, f: l => ring(l - k * sp).d, n: 1200 })),
+    vlines: [0, 1, 2, 3].map(k => ({ x: k * sp, color: C.grey, dash: [2, 3] })) }); });
+const up3 = slider('s3', v => { s3 = v; const sp = v * FW, x = ring(sp).d / ring(0).d; set('o3', v.toFixed(1) + ' × δλ'); set('t3a', v.toFixed(1)); set('t3b', (100 * x).toFixed(x < 0.01 ? 2 : 1) + ' %'); F3.redraw(); });
+start(up1, up2, up3);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feed-forward meshes, step by step</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<div class="page">
+<nav><a href="../index.html">← Interactive lab</a></nav>
+
+<h1>Feed-forward meshes, step by step</h1>
+<p class="byline">How a grid of MZIs can perform any linear operation on N waveguides, and why the arrangement matters.</p>
+
+<p>A linear optical circuit with N inputs and N outputs is described by an N×N matrix U: each output field is a weighted sum of the input fields. If the circuit loses no light, U is unitary. In 1994 Reck and colleagues showed that any unitary matrix can be built from 2×2 blocks, each acting on two neighbouring waveguides. In 2016 Clements and colleagues found a different arrangement of the same blocks with better properties. Both are called feed-forward meshes because light only moves forward, from inputs to outputs.</p>
+
+<h2>The building block</h2>
+<p>Each block is an MZI with an internal phase θ, which sets how the light is split, and an external phase φ on one input, which sets the relative phase. Together they can make any 2×2 unitary up to output phases:</p>
+<p class="eq">T(θ, φ) = j e<sup>jθ/2</sup> [[e<sup>jφ</sup> sin(θ/2), cos(θ/2)], [e<sup>jφ</sup> cos(θ/2), −sin(θ/2)]]</p>
+<p>The <a href="mzi-guide.html">MZI guide</a> goes through this unit in detail. Here it is enough to know that each block has two knobs, so a mesh of N(N − 1)/2 blocks has N(N − 1) phases, plus N output phases: exactly the N² real numbers that describe a unitary matrix.</p>
+
+<h2>Two ways to arrange the blocks</h2>
+<p>Reck's arrangement is a triangle: the decomposition nulls the matrix one row at a time, so each diagonal of blocks handles one output. Clements' arrangement is a rectangle: the same number of blocks, interleaved in alternate columns.</p>
+<figure>
+<canvas id="f1" height="360"></canvas>
+<div class="ctl"><label>Number of waveguides N <input id="s1" type="range" min="3" max="10" step="1" value="6"></label><span class="val" id="o1"></span></div>
+<figcaption>Reck (top) and Clements (bottom) meshes. Each box is an MZI on two neighbouring waveguides; light travels left to right.</figcaption>
+</figure>
+<p>For N = <span class="v" id="t1a"></span> both meshes use <span class="v" id="t1b"></span> MZIs, but the Reck mesh is <span class="v" id="t1c"></span> columns deep and the Clements mesh only <span class="v" id="t1d"></span>. A shallower mesh is shorter on the chip and, more importantly, gives every path a similar length.</p>
+
+<h2>Balanced paths</h2>
+<p>Every MZI a path goes through costs some loss. In the Reck triangle, the waveguides near the apex pass through many blocks and those at the edge through few, so different paths lose different amounts and the implemented matrix is distorted in a way that cannot be compensated by phases alone. In the Clements rectangle every waveguide passes through nearly the same number of blocks, so the loss is close to uniform: a global attenuation that does not change the operation.</p>
+<figure>
+<canvas id="f2" height="280"></canvas>
+<div class="ctl"><label>Loss per MZI <input id="s2" type="range" min="0" max="1" step="0.01" value="0.3"></label><span class="val" id="o2"></span></div>
+<figcaption>Loss along each waveguide of an 8×8 mesh, counting the MZIs it crosses when every block is in the bar state. Grey: Reck, red: Clements.</figcaption>
+</figure>
+<p>At <span class="v" id="t2a"></span> per MZI, the loss spread between the best and worst waveguide is <span class="v" id="t2b"></span> in the Reck mesh and <span class="v" id="t2c"></span> in the Clements mesh.</p>
+
+<h2>Programming the mesh</h2>
+<p>To implement a target matrix U, its entries are set to zero one at a time by multiplying with the inverse of one block, chosen so that the right element vanishes. After N(N − 1)/2 steps only a diagonal matrix of phases is left, and the phases of each step are the settings of the corresponding MZI. Reck's method nulls from one side only; Clements alternates between multiplying from the right and from the left, which is what fills the rectangle. The complete simulator shows every step of this decomposition for a 4×4 example, and lets you edit each MZI by hand.</p>
+<table class="data">
+<tr><th></th><th>Reck (1994)</th><th>Clements (2016)</th></tr>
+<tr><td>MZIs</td><td>N(N − 1)/2</td><td>N(N − 1)/2</td></tr>
+<tr><td>Depth (columns)</td><td>2N − 3</td><td>N</td></tr>
+<tr><td>MZIs per path</td><td>from 1 to 2N − 3</td><td>N − 1 or N</td></tr>
+<tr><td>Loss tolerance</td><td>uneven, distorts U</td><td>nearly uniform</td></tr>
+</table>
+
+<p class="next"><a href="ff.html">Open the complete feed-forward mesh simulator →</a></p>
+<footer>Part of the Programmable Photonics interactive lab.</footer>
+</div>
+<script src="guide.js"></script>
+<script>
+(() => {
+const { C, fig, slider, set, plot, label, start } = G;
+const reck = N => { const m = []; for (let c = 0; c <= 2 * N - 4; c++) for (let p = 0; p <= N - 2; p++) if (p <= c && (c - p) % 2 === 0 && p <= 2 * N - 4 - c) m.push([p, c]); return m; };
+const clem = N => { const m = []; for (let c = 0; c < N; c++) for (let p = c % 2; p <= N - 2; p += 2) m.push([p, c]); return m; };
+const lanes = (N, m) => Array.from({ length: N }, (_, k) => m.filter(([p]) => p === k || p === k - 1).length);
+let N1 = 6, loss2 = 0.3;
+
+function drawMesh(ctx, N, m, depth, x0, x1, y0, y1, name) {
+  const dy = (y1 - y0) / (N - 1), cw = (x1 - x0) / (depth + 0.6), bw = Math.min(cw * 0.62, 34);
+  ctx.strokeStyle = C.si; ctx.lineWidth = 3;
+  for (let k = 0; k < N; k++) { ctx.beginPath(); ctx.moveTo(x0 - 14, y0 + k * dy); ctx.lineTo(x1 + 6, y0 + k * dy); ctx.stroke(); }
+  for (const [p, c] of m) { const x = x0 + (c + 0.8) * cw - bw / 2, y = y0 + p * dy - 5;
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = C.ink; ctx.lineWidth = 1.2; ctx.fillRect(x, y, bw, dy + 10); ctx.strokeRect(x, y, bw, dy + 10);
+    ctx.fillStyle = 'rgba(200,150,44,0.85)'; ctx.fillRect(x + bw * 0.2, y + 3, bw * 0.6, 3); }
+  label(ctx, name, x0 - 18, y0 - 14, 'left', 'bottom', C.ink);
+}
+const F1 = fig('f1', f => { const { ctx, W, H } = f, N = N1;
+  drawMesh(ctx, N, reck(N), 2 * N - 3, 40, W - 20, 30, H / 2 - 30, 'Reck');
+  drawMesh(ctx, N, clem(N), N, 40, 40 + (W - 60) * N / (2 * N - 3), H / 2 + 26, H - 16, 'Clements'); });
+const up1 = slider('s1', v => { N1 = v; set('o1', String(v)); set('t1a', String(v)); set('t1b', String(v * (v - 1) / 2)); set('t1c', String(2 * v - 3)); set('t1d', String(v)); F1.redraw(); });
+
+const N2 = 8, LR = lanes(N2, reck(N2)), LC = lanes(N2, clem(N2));
+const F2 = fig('f2', f => { const mx = Math.max(...LR, ...LC) * Math.max(loss2, 0.05) * 1.15;
+  plot(f, { x0: 0.4, x1: N2 + 0.6, y0: 0, y1: Math.max(1, mx), xlabel: 'waveguide', ylabel: 'loss (dB)', xticks: Array.from({ length: N2 }, (_, i) => [i + 1, String(i + 1)]),
+    bars: LR.map((n, i) => ({ x: i + 1 - 0.18, w: 0.34, y: n * loss2, color: '#9a9a9a' })).concat(LC.map((n, i) => ({ x: i + 1 + 0.18, w: 0.34, y: n * loss2, color: C.light }))),
+    legendExtra: [{ name: 'Reck', color: '#9a9a9a' }, { name: 'Clements', color: C.light }] }); });
+const up2 = slider('s2', v => { loss2 = v; set('o2', v.toFixed(2) + ' dB'); set('t2a', v.toFixed(2) + ' dB');
+  set('t2b', ((Math.max(...LR) - Math.min(...LR)) * v).toFixed(2) + ' dB'); set('t2c', ((Math.max(...LC) - Math.min(...LC)) * v).toFixed(2) + ' dB'); F2.redraw(); });
+start(up1, up2);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The directional coupler, step by step</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<div class="page">
+<nav><a href="../index.html">← Interactive lab</a></nav>
+
+<h1>The directional coupler, step by step</h1>
+<p class="byline">Two waveguides side by side, and why the light swaps between them.</p>
+
+<p>A directional coupler is the simplest way to split light on a chip: two waveguides run parallel, a few hundred nanometres apart, for a few micrometres. Each mode has an evanescent tail that reaches into the other waveguide, so power leaks across, comes back, and leaks across again. Choosing where to stop decides the splitting ratio. Couplers are the fixed halves of every MZI, so their tolerances end up in every programmable circuit.</p>
+
+<h2>Power goes back and forth</h2>
+<p>With two identical waveguides, coupled-mode theory gives a periodic exchange. If all the light starts in the top waveguide, after a length z the bottom one carries</p>
+<p class="eq">P<sub>cross</sub>(z) = sin²(κz), &nbsp;&nbsp; P<sub>bar</sub>(z) = cos²(κz)</p>
+<p>where κ is the coupling coefficient, set by the overlap of the two modes. The full transfer happens at L<sub>x</sub> = π/(2κ), and a 50:50 split at half that length.</p>
+<figure>
+<canvas id="f1" height="220"></canvas>
+<div class="ctl"><label>Coupling length L <input id="s1" type="range" min="0" max="36" step="0.1" value="6"></label><span class="val" id="o1"></span></div>
+<figcaption>Top view of the coupler with 200 nm gap. The colour along each waveguide shows the power it carries at that point; the coupler ends at the dashed line.</figcaption>
+</figure>
+<p>With L = <span class="v" id="t1a"></span>, the coupler sends <span class="v" id="t1b"></span> across. For this gap the full transfer length is <span class="v" id="t1c"></span>, so the light keeps going back and forth if the coupler is longer.</p>
+
+<h2>The gap sets the strength</h2>
+<p>The evanescent tail decays exponentially outside the core, so κ falls roughly exponentially with the gap g. A narrower gap gives shorter couplers but is harder to fabricate reliably, and small width errors change κ more.</p>
+<figure>
+<canvas id="f2" height="270"></canvas>
+<div class="ctl"><label>Gap g <input id="s2" type="range" min="100" max="400" step="5" value="200"></label><span class="val" id="o2"></span></div>
+<figcaption>Length needed for a 50:50 split (red) and for full transfer (black) against gap, on a logarithmic scale.</figcaption>
+</figure>
+<p>At g = <span class="v" id="t2a"></span>, κ = <span class="v" id="t2b"></span> and a 50:50 coupler is <span class="v" id="t2c"></span> long. Every 10 nm of gap error near this point changes the splitting noticeably, which is the main reason MZIs in meshes are never perfectly balanced.</p>
+
+<h2>Wavelength dependence</h2>
+<p>Longer wavelengths have wider modes that overlap more, so κ grows with λ. A coupler that splits 50:50 at 1550 nm sends more light across at 1600 nm and less at 1500 nm. The longer the coupler, the faster the ratio changes with wavelength: a coupler that has gone through extra full exchanges before reaching 50:50 has accumulated more phase that depends on κ.</p>
+<figure>
+<canvas id="f3" height="270"></canvas>
+<div class="ctl"><label>Extra full exchanges m <input id="s3" type="range" min="0" max="4" step="1" value="0"></label><span class="val" id="o3"></span></div>
+<figcaption>Cross-port power of a coupler designed for 50:50 at 1550 nm, with length L = (π/4 + mπ)/κ. Dashed: the shortest design (m = 0).</figcaption>
+</figure>
+<p>With m = <span class="v" id="t3a"></span>, the split stays within ±5 % of 50:50 over <span class="v" id="t3b"></span> of bandwidth. That is why broadband designs prefer the shortest coupler, or switch to MMIs or adiabatic couplers.</p>
+
+<h2>Asymmetric waveguides</h2>
+<p>If the two waveguides are not identical, for example because one is slightly wider, their propagation constants differ by Δβ and the light cannot fully cross any more. With δ = Δβ/2 the exchange becomes</p>
+<p class="eq">P<sub>cross</sub>(z) = κ² / (κ² + δ²) · sin²(√(κ² + δ²) · z)</p>
+<p>The maximum transfer drops below one and the exchange gets faster.</p>
+<figure>
+<canvas id="f4" height="270"></canvas>
+<div class="ctl"><label>Index mismatch Δn<sub>eff</sub> <input id="s4" type="range" min="0" max="0.06" step="0.0005" value="0.02"></label><span class="val" id="o4"></span></div>
+<figcaption>Cross-port power along the coupler for identical waveguides (dashed) and with an index mismatch between them (red).</figcaption>
+</figure>
+<p>A mismatch of Δn<sub>eff</sub> = <span class="v" id="t4a"></span> limits the maximum transfer to <span class="v" id="t4b"></span>. The same physics is used on purpose in tunable couplers: changing the index of one waveguide changes how much light crosses.</p>
+
+<p class="next"><a href="dc.html">Open the complete directional coupler simulator →</a></p>
+<p class="note">Model: κ = 0.131 rad/µm at a 200 nm gap and 1550 nm, decaying with a 90 nm characteristic gap, and growing by about 2.2 % per 10 nm of wavelength. These values are typical of 220 nm silicon strip waveguides; the complete simulator lets you change them.</p>
+<footer>Part of the Programmable Photonics interactive lab.</footer>
+</div>
+<script src="guide.js"></script>
+<script>
+(() => {
+const { PI, C, fig, slider, set, fmt, plot, guide, label, start } = G;
+const K0 = 0.1309, G0 = 0.2, GD = 0.09, BW = 2.2; // rad/µm, µm, µm, 1/µm
+const kap = (g, lam = 1.55) => K0 * Math.exp(-(g - G0) / GD) * Math.exp(BW * (lam - 1.55));
+let L1 = 6, g2 = 0.2, m3 = 0, dn4 = 0.02;
+
+const F1 = fig('f1', f => {
+  const { ctx, W, H } = f, k = kap(0.2);
+  const x0 = 70, x1 = W - 80, xa = x0 + (x1 - x0) * 0.18, xb = x1 - (x1 - x0) * 0.18, yT = H * 0.25, yB = H * 0.72, yc = H * 0.485, g = 10;
+  const zmax = 36, zx = x => (x - xa) / (xb - xa) * zmax; // µm along the coupler region
+  const Lz = Math.min(L1, zmax), xe = xa + (xb - xa) * Lz / zmax;
+  const pc = z => Math.sin(k * z) ** 2;
+  // straight-through drawing: approach bends, parallel section to xe, then separate
+  const sb = Math.min(70, (xa - x0) * 0.9);
+  const path = w => { const far = w ? yB : yT, near = w ? yc + g / 2 : yc - g / 2; const p = [];
+    for (let x = x0; x <= xa - sb; x += 3) p.push([x, far]);
+    for (let i = 0; i <= 20; i++) { const t = i / 20; p.push([xa - sb + sb * t, far + (near - far) * G.smooth(t)]); }
+    for (let x = xa; x <= xe; x += 2) p.push([x, near]);
+    for (let i = 0; i <= 20; i++) { const t = i / 20; p.push([xe + sb * t, near + (far - near) * G.smooth(t)]); }
+    for (let x = xe + sb; x <= x1; x += 3) p.push([x, far]); return p; };
+  for (const w of [0, 1]) guide(ctx, path(w), 0);
+  // light: runs of nearly constant power drawn as one stroke
+  for (const w of [0, 1]) { const p = path(w); let run = [p[0]], cur = null;
+    const flush = () => { if (cur !== null && cur > 0.01 && run.length > 1) { ctx.beginPath(); run.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+      ctx.strokeStyle = `rgba(208,48,42,${0.2 + 0.8 * Math.sqrt(cur)})`; ctx.lineWidth = 1.2 + 5 * cur; ctx.lineCap = 'butt'; ctx.lineJoin = 'round'; ctx.stroke(); } };
+    for (let i = 1; i < p.length; i++) { const xm = (p[i][0] + p[i - 1][0]) / 2, z = Math.max(0, Math.min(Lz, zx(xm))), pw = w ? pc(z) : 1 - pc(z);
+      if (cur === null) cur = pw;
+      if (Math.abs(pw - cur) > 0.03) { run.push(p[i]); flush(); run = [p[i]]; cur = pw; } else run.push(p[i]); }
+    flush(); }
+  ctx.strokeStyle = C.muted; ctx.setLineDash([4, 4]); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(xe, yT - 18); ctx.lineTo(xe, yB + 18); ctx.stroke(); ctx.setLineDash([]);
+  label(ctx, 'L = ' + Lz.toFixed(1) + ' µm', xe, yB + 22, 'center', 'top');
+  label(ctx, 'in', x0 - 10, yT, 'right', 'middle', C.ink);
+  const pcL = pc(Lz);
+  label(ctx, fmt.pct(1 - pcL), x1 + 10, yT - 9, 'left', 'middle', C.ink); label(ctx, 'bar', x1 + 10, yT + 9, 'left');
+  label(ctx, fmt.pct(pcL), x1 + 10, yB - 9, 'left', 'middle', C.ink); label(ctx, 'cross', x1 + 10, yB + 9, 'left');
+});
+const up1 = slider('s1', v => { L1 = v; set('o1', v.toFixed(1) + ' µm'); set('t1a', v.toFixed(1) + ' µm'); set('t1b', fmt.pct(Math.sin(kap(0.2) * v) ** 2)); set('t1c', (PI / (2 * kap(0.2))).toFixed(1) + ' µm'); F1.redraw(); });
+
+const F2 = fig('f2', f => plot(f, { x0: 100, x1: 400, y0: 0, y1: 3, log: true, xlabel: 'gap g (nm)', ylabel: 'length',
+  yticks: [[0, '1 µm'], [1, '10 µm'], [2, '100 µm'], [3, '1 mm']],
+  series: [{ name: 'full transfer', color: C.ink, f: g => PI / (2 * kap(g / 1000)) }, { name: '50:50', color: C.light, f: g => PI / (4 * kap(g / 1000)) }],
+  marker: [[g2 * 1000, PI / (4 * kap(g2)), C.light]] }));
+const up2 = slider('s2', v => { g2 = v / 1000; const k = kap(g2); set('o2', v + ' nm'); set('t2a', v + ' nm'); set('t2b', k.toFixed(3) + ' rad/µm'); set('t2c', (PI / (4 * k)).toFixed(1) + ' µm'); F2.redraw(); });
+
+const Lm = m => (PI / 4 + m * PI) / kap(0.2);
+const pcl = (m, lam) => Math.sin(kap(0.2, lam) * Lm(m)) ** 2;
+const bw = m => { let lo = 1.55, hi = 1.55; while (lo > 1.3 && Math.abs(pcl(m, lo) - 0.5) <= 0.05) lo -= 0.0005; while (hi < 1.8 && Math.abs(pcl(m, hi) - 0.5) <= 0.05) hi += 0.0005; return (hi - lo) * 1000; };
+const F3 = fig('f3', f => plot(f, { x0: 1.45, x1: 1.65, y0: 0, y1: 1, xlabel: 'wavelength (nm)', ylabel: 'cross power',
+  xticks: [1.45, 1.5, 1.55, 1.6, 1.65].map(v => [v, (v * 1000).toFixed(0)]),
+  series: [{ color: C.grey, width: 1.4, dash: [5, 4], f: l => pcl(0, l) }, { color: C.light, f: l => pcl(m3, l) }],
+  bars: [{ x: 1.55, w: 0.2, y: 0.55, base: 0.45, color: 'rgba(0,0,0,0.05)' }] }));
+const up3 = slider('s3', v => { m3 = v; set('o3', String(v)); set('t3a', String(v)); const b = bw(v); set('t3b', b > 240 ? 'more than 240 nm' : b.toFixed(0) + ' nm'); F3.redraw(); });
+
+const F4 = fig('f4', f => { const k = kap(0.2), d = PI * dn4 / 1.55, s = Math.sqrt(k * k + d * d);
+  plot(f, { x0: 0, x1: 40, y0: 0, y1: 1, xlabel: 'position along the coupler z (µm)', ylabel: 'cross power',
+    series: [{ color: C.grey, width: 1.4, dash: [5, 4], f: z => Math.sin(k * z) ** 2 }, { color: C.light, f: z => k * k / (s * s) * Math.sin(s * z) ** 2 }] }); });
+const up4 = slider('s4', v => { dn4 = v; const k = kap(0.2), d = PI * v / 1.55; set('o4', v.toFixed(4)); set('t4a', v.toFixed(4)); set('t4b', fmt.pct(k * k / (k * k + d * d))); F4.redraw(); });
+
+start(up1, up2, up3, up4);
+})();
+</script>
+</body>
+</html>

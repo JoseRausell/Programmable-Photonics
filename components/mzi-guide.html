@@ -4,32 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Mach–Zehnder interferometer, step by step</title>
-<style>
-:root{--bg:#fff;--ink:#161616;--muted:#5c5c5c;--rule:#d9d9d9;--link:#1d4f91;--light:#d0302a;--si:#9a9a9a;--heat:#c8962c}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Charter,"Bitstream Charter","Sitka Text",Cambria,"Noto Serif",Georgia,serif}
-.page{max-width:44rem;margin:0 auto;padding:2rem 1.25rem 4rem}
-a{color:var(--link);text-underline-offset:2px;text-decoration-thickness:1px}
-nav{font-size:.95rem;margin-bottom:2rem}
-h1{font-size:2rem;font-weight:normal;line-height:1.2;margin:0 0 .4rem}
-.byline{color:var(--muted);margin:0 0 2rem;font-size:.95rem}
-h2{font-size:1.3rem;margin:2.6rem 0 .6rem}
-p{margin:.8rem 0}
-.v{font-variant-numeric:tabular-nums;font-weight:bold}
-.math{font-style:italic;white-space:nowrap}
-.eq{margin:1rem 0;padding:.2rem 0 .2rem 1.2rem;font-style:italic;overflow-x:auto}
-figure{margin:1.4rem 0 1.6rem}
-figure canvas{display:block;width:100%;background:#fff}
-.ctl{display:flex;flex-wrap:wrap;gap:.4rem 1.4rem;align-items:center;margin-top:.5rem;font-size:.95rem}
-.ctl label{display:flex;align-items:center;gap:.6rem;flex:1 1 16rem}
-.ctl input[type=range]{flex:1;accent-color:var(--ink);min-width:8rem}
-.ctl .val{min-width:5.5rem;font-variant-numeric:tabular-nums}
-figcaption{font-size:.9rem;color:var(--muted);margin-top:.4rem}
-.note{font-size:.92rem;color:var(--muted);border-left:2px solid var(--rule);padding-left:1rem}
-footer{margin-top:3rem;border-top:1px solid var(--rule);padding-top:1rem;font-size:.9rem;color:var(--muted)}
-@media (max-width:560px){body{font-size:16px}h1{font-size:1.6rem}}
-</style>
+<link rel="stylesheet" href="guide.css">
 </head>
 <body>
 <div class="page">
@@ -112,253 +87,48 @@ footer{margin-top:3rem;border-top:1px solid var(--rule);padding-top:1rem;font-si
 <footer>Part of the Programmable Photonics interactive lab.</footer>
 </div>
 
+<script src="guide.js"></script>
 <script>
 (() => {
-"use strict";
-const C = { ink: '#161616', muted: '#5c5c5c', rule: '#d9d9d9', light: '#d0302a', si: '#c9c9c9', heat: '#c8962c' };
-const FONT = '13px Charter,"Bitstream Charter","Sitka Text",Cambria,Georgia,serif';
-const $ = id => document.getElementById(id);
-const PI = Math.PI;
-
-/* ---- complex helpers ---- */
-const cx = (re, im = 0) => ({ re, im });
-const add = (a, b) => cx(a.re + b.re, a.im + b.im);
-const mul = (a, b) => cx(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re);
-const abs2 = a => a.re * a.re + a.im * a.im;
-const expj = p => cx(Math.cos(p), Math.sin(p));
-
-/* MZI: input on top port. Returns powers in arms and outputs. */
-function mzi({ dphi = 0, k1 = 0.5, k2 = 0.5, a1 = 1, a2 = 1 }) {
-  const t1 = Math.sqrt(1 - k1), j1 = cx(0, Math.sqrt(k1));
-  const t2 = Math.sqrt(1 - k2), j2 = cx(0, Math.sqrt(k2));
-  // after coupler 1 (input top = [1,0])
-  let u = cx(t1), l = j1;
-  // arms: top delayed by dphi
-  u = mul(u, cx(a1 * Math.cos(-dphi), a1 * Math.sin(-dphi)));
-  l = cx(l.re * a2, l.im * a2);
-  const pu = abs2(u), pl = abs2(l);
-  const bar = add(mul(cx(t2), u), mul(j2, l));
-  const cross = add(mul(j2, u), mul(cx(t2), l));
-  return { armTop: pu, armBot: pl, bar: abs2(bar), cross: abs2(cross), in1: 1 - k1, in2: k1 };
-}
-
-/* ---- canvas setup with DPR and resize ---- */
-const figs = [];
-function setup(id, draw) {
-  const cv = $(id), ctx = cv.getContext('2d'), H = +cv.getAttribute('height');
-  const f = { cv, ctx, H, W: 0, draw };
-  f.resize = () => {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    f.W = cv.clientWidth;
-    cv.style.height = H + 'px';
-    cv.width = Math.round(f.W * dpr); cv.height = Math.round(H * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    f.draw(f);
-  };
-  figs.push(f); return f;
-}
-addEventListener('resize', () => figs.forEach(f => f.resize()));
-
-/* ---- schematic of an MZI (top view) ---- */
-function schematic(f, r, opts = {}) {
-  const { ctx, W, H } = f;
-  ctx.clearRect(0, 0, W, H);
-  const m = Math.max(56, W * 0.11), x0 = m, x1 = W - m;
-  const yT = H * 0.30, yB = H * 0.70, gap = (yB - yT) * 0.16, yc = (yT + yB) / 2;
-  const cw = Math.min(110, (x1 - x0) * 0.2), sw = (x1 - x0) * 0.1;
-  const c1a = x0 + sw, c1b = c1a + cw, c2b = x1 - sw, c2a = c2b - cw;
-  const sb = Math.min(60, (c2a - c1b) * 0.25);
-  // y of each waveguide as function of x (top: which=0, bottom: which=1)
-  const sm = t => t * t * (3 - 2 * t);
-  const yAt = (x, w) => {
-    const far = w ? yB : yT, near = w ? yc + gap / 2 : yc - gap / 2;
-    if (x <= c1a - sb || x >= c2b + sb) return far;
-    if (x < c1a) return far + (near - far) * sm((x - (c1a - sb)) / sb);
-    if (x <= c1b) return near;
-    if (x < c1b + sb) return near + (far - near) * sm((x - c1b) / sb);
-    if (x <= c2a - sb) return far;
-    if (x < c2a) return far + (near - far) * sm((x - (c2a - sb)) / sb);
-    if (x <= c2b) return near;
-    return near + (far - near) * sm((x - c2b) / sb);
-  };
-  // power along each guide: piecewise
-  const pAt = (x, w) => {
-    if (x < (c1a + c1b) / 2) return w ? 0 : 1;
-    if (x < (c2a + c2b) / 2) return w ? r.armBot : r.armTop;
-    return w ? r.cross : r.bar;
-  };
-  // waveguide cores
-  for (const w of [0, 1]) {
-    ctx.beginPath();
-    for (let x = x0; x <= x1; x += 2) { const y = yAt(x, w); x === x0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
-    ctx.strokeStyle = C.si; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.stroke();
-  }
-  // light: one continuous stroke per region of constant power
-  const regions = [[x0, (c1a + c1b) / 2], [(c1a + c1b) / 2, (c2a + c2b) / 2], [(c2a + c2b) / 2, x1]];
-  for (const w of [0, 1]) for (const [xa, xb] of regions) {
-    const p = pAt((xa + xb) / 2, w); if (p < 0.004) continue;
-    ctx.beginPath();
-    for (let x = xa; x <= xb + 0.01; x += 2) { const xx = Math.min(x, xb), y = yAt(xx, w); x === xa ? ctx.moveTo(xx, y) : ctx.lineTo(xx, y); }
-    ctx.strokeStyle = `rgba(208,48,42,${0.2 + 0.8 * Math.sqrt(p)})`; ctx.lineWidth = 1.2 + 5 * p; ctx.lineCap = 'butt'; ctx.lineJoin = 'round'; ctx.stroke();
-  }
-  // heater on top arm
-  if (opts.heater !== undefined) {
-    const hx = c1b + sb + 6, hw = c2a - sb - 6 - hx, frac = Math.min(1, opts.heater);
-    ctx.fillStyle = 'rgba(200,150,44,' + (0.35 + 0.65 * frac) + ')'; ctx.fillRect(hx, yT - 13, hw, 7);
-    ctx.fillStyle = C.muted; ctx.font = FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-    ctx.fillText('heater', hx + hw / 2, yT - 16);
-  }
-  if (opts.dL) {
-    ctx.fillStyle = C.muted; ctx.font = FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-    ctx.fillText('+ΔL', (c1b + c2a) / 2, yT - 10);
-  }
-  // coupler labels
-  ctx.fillStyle = C.muted; ctx.font = FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-  ctx.fillText('coupler', (c1a + c1b) / 2, yB + 14); ctx.fillText('coupler', (c2a + c2b) / 2, yB + 14);
-  // port labels
-  const pct = v => (100 * v).toFixed(v > 0.995 || v < 0.005 ? 0 : 1) + ' %';
-  ctx.font = FONT; ctx.textBaseline = 'middle';
-  ctx.textAlign = 'right'; ctx.fillStyle = C.ink; ctx.fillText('in', x0 - 10, yT);
-  ctx.fillStyle = C.muted; ctx.fillText('–', x0 - 10, yB);
-  ctx.textAlign = 'left'; ctx.fillStyle = C.ink;
-  ctx.fillText(pct(r.bar), x1 + 10, yT - 9); ctx.fillText(pct(r.cross), x1 + 10, yB - 9);
-  ctx.fillStyle = C.muted; ctx.fillText('bar', x1 + 10, yT + 9); ctx.fillText('cross', x1 + 10, yB + 9);
-}
-
-/* ---- simple line plot ---- */
-function plot(f, { x0, x1, y0 = 0, y1 = 1, log = false, xlabel, ylabel, xticks, series, marker, yfmt }) {
-  const { ctx, W, H } = f;
-  ctx.clearRect(0, 0, W, H);
-  const L = log ? 66 : 54, R = 14, T = 30, B = 40, pw = W - L - R, ph = H - T - B;
-  const X = x => L + (x - x0) / (x1 - x0) * pw;
-  const Y = y => log ? T + ph * (1 - (Math.log10(Math.max(y, 10 ** y0)) - y0) / (y1 - y0)) : T + ph * (1 - (y - y0) / (y1 - y0));
-  ctx.font = FONT; ctx.fillStyle = C.muted; ctx.strokeStyle = C.rule; ctx.lineWidth = 1;
-  // y grid
-  const yt = log ? Array.from({ length: y1 - y0 + 1 }, (_, i) => y0 + i) : [0, 0.25, 0.5, 0.75, 1].map(v => y0 + v * (y1 - y0));
-  ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-  for (const v of yt) {
-    const y = log ? T + ph * (1 - (v - y0) / (y1 - y0)) : Y(v);
-    ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(L + pw, y); ctx.stroke();
-    ctx.fillText(log ? (v * 10) + ' dB' : (yfmt ? yfmt(v) : v.toFixed(2)), L - 6, y);
-  }
-  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-  for (const [v, s] of xticks) { ctx.fillText(s, X(v), T + ph + 6); ctx.beginPath(); ctx.moveTo(X(v), T + ph); ctx.lineTo(X(v), T + ph + 4); ctx.strokeStyle = C.muted; ctx.stroke(); }
-  ctx.strokeStyle = C.ink; ctx.beginPath(); ctx.moveTo(L, T); ctx.lineTo(L, T + ph); ctx.lineTo(L + pw, T + ph); ctx.stroke();
-  ctx.fillStyle = C.muted; ctx.fillText(xlabel, L + pw / 2, T + ph + 22);
-  if (ylabel) { ctx.save(); ctx.translate(12, T + ph / 2); ctx.rotate(-PI / 2); ctx.fillText(ylabel, 0, -6); ctx.restore(); }
-  ctx.save(); ctx.beginPath(); ctx.rect(L, T - 2, pw, ph + 4); ctx.clip();
-  for (const s of series) {
-    ctx.beginPath(); ctx.setLineDash(s.dash || []);
-    const n = Math.max(200, Math.round(pw * 1.5));
-    for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n, y = s.f(x); i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y)); }
-    ctx.strokeStyle = s.color; ctx.lineWidth = s.width || 2; ctx.stroke();
-  }
-  ctx.restore(); ctx.setLineDash([]);
-  if (marker) for (const [x, y, col] of marker) { ctx.beginPath(); ctx.arc(X(x), Y(y), 4.5, 0, 2 * PI); ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke(); }
-  // legend
-  let lx = L + 10; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-  for (const s of series.filter(s => s.name)) {
-    ctx.strokeStyle = s.color; ctx.lineWidth = 2; ctx.setLineDash(s.dash || []); ctx.beginPath(); ctx.moveTo(lx, T - 18); ctx.lineTo(lx + 18, T - 18); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = C.ink; ctx.fillText(s.name, lx + 23, T - 18); lx += 34 + ctx.measureText(s.name).width;
-  }
-}
-
-/* ---- formatting ---- */
-const phaseTxt = u => { // u in units of pi
-  if (Math.abs(u) < 1e-3) return '0';
-  if (Math.abs(u - 1) < 1e-3) return 'π';
-  if (Math.abs(u - 2) < 1e-3) return '2π';
-  if (Math.abs(u - 0.5) < 1e-3) return 'π/2';
-  return u.toFixed(2) + 'π';
-};
-const pc = v => (100 * v).toFixed(1) + ' %';
-const dB = r => isFinite(r) ? (10 * Math.log10(r)).toFixed(1) + ' dB' : '∞';
-const phaseTicks = [[0, '0'], [0.5, 'π/2'], [1, 'π'], [1.5, '3π/2'], [2, '2π']];
-
-/* ---- figure 1 and 2: phase ---- */
+const { PI, C, fig, slider, set, fmt, phaseTicks, plot, mzi, mziSchematic, start } = G;
 let u1 = 0;
-const F1 = setup('f1', f => schematic(f, mzi({ dphi: u1 * PI })));
-const F2 = setup('f2', f => plot(f, {
-  x0: 0, x1: 2, xlabel: 'phase difference Δφ', ylabel: 'output power', xticks: phaseTicks,
+const F1 = fig('f1', f => mziSchematic(f, mzi({ dphi: u1 * PI })));
+const F2 = fig('f2', f => plot(f, { x0: 0, x1: 2, xlabel: 'phase difference Δφ', ylabel: 'output power', xticks: phaseTicks,
   series: [{ name: 'bar', color: C.ink, f: u => mzi({ dphi: u * PI }).bar }, { name: 'cross', color: C.light, f: u => mzi({ dphi: u * PI }).cross }],
-  marker: [[u1, mzi({ dphi: u1 * PI }).bar, C.ink], [u1, mzi({ dphi: u1 * PI }).cross, C.light]]
-}));
-function upd1() {
-  u1 = +$('s1').value; const r = mzi({ dphi: u1 * PI });
-  $('o1').textContent = phaseTxt(u1); $('t1a').textContent = phaseTxt(u1);
-  $('t1b').textContent = pc(r.bar); $('t1c').textContent = pc(r.cross);
-  F1.draw(F1); F2.draw(F2);
-}
-$('s1').addEventListener('input', upd1);
+  marker: [[u1, mzi({ dphi: u1 * PI }).bar, C.ink], [u1, mzi({ dphi: u1 * PI }).cross, C.light]] }));
+const up1 = slider('s1', v => { u1 = v; const r = mzi({ dphi: v * PI });
+  set('o1', fmt.phase(v)); set('t1a', fmt.phase(v)); set('t1b', fmt.pct(r.bar)); set('t1c', fmt.pct(r.cross)); F1.redraw(); F2.redraw(); });
 
-/* ---- figure 3: heater ---- */
-const PPI = 25;
-let P3 = 0;
-const F3 = setup('f3', f => schematic(f, mzi({ dphi: PI * P3 / PPI }), { heater: P3 / (2 * PPI) }));
-function upd3() {
-  P3 = +$('s3').value; const u = P3 / PPI;
-  $('o3').textContent = P3.toFixed(1) + ' mW'; $('t3a').textContent = P3.toFixed(1) + ' mW'; $('t3b').textContent = phaseTxt(u);
-  F3.draw(F3);
-}
-$('s3').addEventListener('input', upd3);
+const PPI = 25; let P3 = 0;
+const F3 = fig('f3', f => mziSchematic(f, mzi({ dphi: PI * P3 / PPI }), { heater: P3 / (2 * PPI) }));
+const up3 = slider('s3', v => { P3 = v; set('o3', v.toFixed(1) + ' mW'); set('t3a', v.toFixed(1) + ' mW'); set('t3b', fmt.phase(v / PPI)); F3.redraw(); });
 
-/* ---- figure 4: coupler ratio ---- */
 let k4 = 0.38;
-const F4 = setup('f4', f => plot(f, {
-  x0: 0, x1: 2, xlabel: 'phase difference Δφ', ylabel: 'output power', xticks: phaseTicks,
+const F4 = fig('f4', f => plot(f, { x0: 0, x1: 2, xlabel: 'phase difference Δφ', ylabel: 'output power', xticks: phaseTicks,
   series: [
-    { color: '#8a8a8a', width: 1.4, dash: [5, 4], f: u => mzi({ dphi: u * PI }).bar },
-    { color: '#e08b86', width: 1.4, dash: [5, 4], f: u => mzi({ dphi: u * PI }).cross },
+    { color: C.grey, width: 1.4, dash: [5, 4], f: u => mzi({ dphi: u * PI }).bar },
+    { color: C.lightSoft, width: 1.4, dash: [5, 4], f: u => mzi({ dphi: u * PI }).cross },
     { name: 'bar', color: C.ink, f: u => mzi({ dphi: u * PI, k1: k4, k2: k4 }).bar },
-    { name: 'cross', color: C.light, f: u => mzi({ dphi: u * PI, k1: k4, k2: k4 }).cross }]
-}));
-function upd4() {
-  k4 = +$('s4').value;
-  $('o4').textContent = k4.toFixed(3); $('t4a').textContent = k4.toFixed(3);
-  $('t4b').textContent = dB(1 / Math.pow(1 - 2 * k4, 2)); $('t4c').textContent = pc(4 * k4 * (1 - k4));
-  F4.draw(F4);
-}
-$('s4').addEventListener('input', upd4);
+    { name: 'cross', color: C.light, f: u => mzi({ dphi: u * PI, k1: k4, k2: k4 }).cross }] }));
+const up4 = slider('s4', v => { k4 = v; set('o4', v.toFixed(3)); set('t4a', v.toFixed(3));
+  set('t4b', fmt.dB(1 / Math.pow(1 - 2 * v, 2))); set('t4c', fmt.pct(4 * v * (1 - v))); F4.redraw(); });
 
-/* ---- figure 5: loss imbalance (log scale) ---- */
 let L5 = 0.5;
-const F5 = setup('f5', f => {
-  const a1 = Math.pow(10, -L5 / 20);
-  plot(f, {
-    x0: 0, x1: 2, y0: -5, y1: 0, log: true, xlabel: 'phase difference Δφ', ylabel: 'output power', xticks: phaseTicks,
-    series: [{ name: 'bar', color: C.ink, f: u => mzi({ dphi: u * PI, a1 }).bar }, { name: 'cross', color: C.light, f: u => mzi({ dphi: u * PI, a1 }).cross }]
-  });
-});
-function upd5() {
-  L5 = +$('s5').value; const a1 = Math.pow(10, -L5 / 20);
-  const er = Math.pow((1 + a1) / (1 - a1), 2);
-  $('o5').textContent = L5.toFixed(2) + ' dB'; $('t5a').textContent = L5.toFixed(2) + ' dB'; $('t5b').textContent = dB(er);
-  F5.draw(F5);
-}
-$('s5').addEventListener('input', upd5);
+const F5 = fig('f5', f => { const a1 = Math.pow(10, -L5 / 20);
+  plot(f, { x0: 0, x1: 2, y0: -5, y1: 0, log: true, xlabel: 'phase difference Δφ', ylabel: 'output power', xticks: phaseTicks,
+    series: [{ name: 'bar', color: C.ink, f: u => mzi({ dphi: u * PI, a1 }).bar }, { name: 'cross', color: C.light, f: u => mzi({ dphi: u * PI, a1 }).cross }] }); });
+const up5 = slider('s5', v => { L5 = v; const a1 = Math.pow(10, -v / 20);
+  set('o5', v.toFixed(2) + ' dB'); set('t5a', v.toFixed(2) + ' dB'); set('t5b', fmt.dB(Math.pow((1 + a1) / (1 - a1), 2))); F5.redraw(); });
 
-/* ---- figure 6: unbalanced MZI spectrum ---- */
-const L0 = 1.55, NEFF = 2.44, NG = 4.2;
-const neff = lam => NEFF - (NG - NEFF) * (lam - L0) / L0; // first-order dispersion, lam in um
+const L0 = 1.55, NEFF = 2.44, NG = 4.2, neff = lam => NEFF - (NG - NEFF) * (lam - L0) / L0;
 let dL6 = 60;
-const F6 = setup('f6', f => plot(f, {
-  x0: 1.530, x1: 1.570, xlabel: 'wavelength (nm)', ylabel: 'transmission',
+const F6 = fig('f6', f => plot(f, { x0: 1.530, x1: 1.570, xlabel: 'wavelength (nm)', ylabel: 'transmission',
   xticks: [1.530, 1.540, 1.550, 1.560, 1.570].map(v => [v, (v * 1000).toFixed(0)]),
-  series: [
-    { name: 'bar', color: C.ink, f: lam => mzi({ dphi: 2 * PI * neff(lam) * dL6 / lam }).bar },
-    { name: 'cross', color: C.light, f: lam => mzi({ dphi: 2 * PI * neff(lam) * dL6 / lam }).cross }]
-}));
-function upd6() {
-  dL6 = +$('s6').value;
-  const fsr = dL6 > 0 ? (1550 * 1550 / (NG * dL6 * 1000)) : Infinity;
-  $('o6').textContent = dL6 + ' µm'; $('t6a').textContent = dL6 + ' µm';
-  $('t6b').textContent = isFinite(fsr) ? fsr.toFixed(2) + ' nm' : 'infinite';
-  F6.draw(F6);
-}
-$('s6').addEventListener('input', upd6);
+  series: [{ name: 'bar', color: C.ink, f: l => mzi({ dphi: 2 * PI * neff(l) * dL6 / l }).bar }, { name: 'cross', color: C.light, f: l => mzi({ dphi: 2 * PI * neff(l) * dL6 / l }).cross }] }));
+const up6 = slider('s6', v => { dL6 = v; set('o6', v + ' µm'); set('t6a', v + ' µm');
+  set('t6b', v > 0 ? (1550 * 1550 / (NG * v * 1000)).toFixed(2) + ' nm' : 'infinite'); F6.redraw(); });
 
-figs.forEach(f => f.resize());
-upd1(); upd3(); upd4(); upd5(); upd6();
+start(up1, up3, up4, up5, up6);
 })();
 </script>
 </body>

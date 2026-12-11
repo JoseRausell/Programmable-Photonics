@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The waveguide crossing, step by step</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<div class="page">
+<nav><a href="../index.html">← Interactive lab</a></nav>
+
+<h1>The waveguide crossing, step by step</h1>
+<p class="byline">Two waveguides that have to pass through each other, and how to keep the light on track.</p>
+
+<p>A photonic chip has only one layer of waveguides, so whenever two paths need to swap sides they have to cross. Meshes of MZIs avoid this by design, but crossbar switches, some weight banks and most routing between blocks cannot. Each crossing costs a little power and lets a little light leak into the wrong waveguide. One crossing is harmless; dozens in a row are not.</p>
+
+<h2>Why a plain crossing loses light</h2>
+<p>Where the two waveguides intersect, the light is no longer confined sideways: for the length of the intersection it travels through a wider region of silicon and spreads out, like a beam leaving a lens. When it reaches the far side, only the part that still matches the waveguide mode is collected. The rest is scattered, some of it into the crossing waveguide.</p>
+<p>The spreading depends on how narrow the beam is. A beam of half-width w<sub>0</sub> stays roughly collimated over its Rayleigh range z<sub>R</sub> = π n w<sub>0</sub>² / λ, so widening the beam before it enters the crossing reduces the loss quickly. This is what tapered or MMI-like crossings do: the waveguide widens just before the intersection and narrows again after it.</p>
+<figure>
+<canvas id="f1" height="270"></canvas>
+<div class="ctl"><label>Beam width at the crossing <input id="s1" type="range" min="0.4" max="3" step="0.05" value="0.5"></label><span class="val" id="o1"></span></div>
+<figcaption>Loss of the light going straight through, from the overlap between the beam that spread across the intersection and the output mode. The intersection is as long as the crossing waveguide is wide.</figcaption>
+</figure>
+<p>With a <span class="v" id="t1a"></span> wide beam, the intersection is <span class="v" id="t1b"></span> long compared with a Rayleigh range of <span class="v" id="t1c"></span>, and the crossing loses <span class="v" id="t1d"></span>. Plain crossings of narrow waveguides lose around a decibel; good tapered designs reach 0.1 to 0.2 dB with crosstalk near −40 dB.</p>
+
+<h2>Many crossings in a row</h2>
+<p>Losses add in decibels. The crosstalk from each crossing is light leaking into the other waveguide; with many crossings these small leaks add up in power, and in the worst case they arrive in phase and add up in field.</p>
+<figure>
+<canvas id="f2" height="280"></canvas>
+<div class="ctl"><label>Number of crossings N <input id="s2" type="range" min="1" max="64" step="1" value="16"></label><span class="val" id="o2"></span></div>
+<figcaption>Total insertion loss (black) and accumulated crosstalk (red) along a path with N crossings of 0.15 dB loss and −40 dB crosstalk each. Dashed: crosstalk if every leak adds in phase.</figcaption>
+</figure>
+<p>A path through <span class="v" id="t2a"></span> crossings loses <span class="v" id="t2b"></span> and collects crosstalk of <span class="v" id="t2c"></span> (as bad as <span class="v" id="t2d"></span> if the leaks add coherently). This is why architectures that need many crossings, such as large crossbar switches, are often limited by crossings rather than by the switches themselves.</p>
+
+<p class="next"><a href="xing.html">Open the complete waveguide crossing simulator →</a></p>
+<p class="note">The loss model treats the intersection as free propagation of a Gaussian beam in a silicon slab (n = 2.85) over a length equal to the crossing waveguide's width, ignoring reflections and the scattering into the crossing arm. It captures the trend; the complete simulator includes the tapered MMI-like design.</p>
+<footer>Part of the Programmable Photonics interactive lab.</footer>
+</div>
+<script src="guide.js"></script>
+<script>
+(() => {
+const { PI, C, fig, slider, set, plot, start } = G;
+const N_SL = 2.85, LAM = 1.55;
+// width W (µm) -> Gaussian waist w0 ≈ W/2; intersection length = W; 1D overlap after propagation z: 1/sqrt(1+(z/(2zR))²)
+const zR = W => PI * N_SL * (W / 2) ** 2 / LAM;
+const eta = W => 1 / Math.sqrt(1 + (W / (2 * zR(W))) ** 2);
+const ILdB = W => -10 * Math.log10(eta(W));
+let W1 = 0.5, N2 = 16;
+const F1 = fig('f1', f => plot(f, { x0: 0.4, x1: 3, y0: -2, y1: 0.5, log: true, xlabel: 'beam width at the crossing (µm)', ylabel: 'insertion loss',
+  yticks: [[-2, '0.01 dB'], [-1, '0.1 dB'], [0, '1 dB']],
+  series: [{ color: C.ink, f: ILdB }], marker: [[W1, ILdB(W1), C.light]] }));
+const up1 = slider('s1', v => { W1 = v; set('o1', v.toFixed(2) + ' µm'); set('t1a', v.toFixed(2) + ' µm'); set('t1b', v.toFixed(2) + ' µm'); set('t1c', zR(v).toFixed(2) + ' µm'); set('t1d', ILdB(v).toFixed(2) + ' dB'); F1.redraw(); });
+
+const IL = 0.15, XT = -40;
+const loss = n => -IL * n, xtInc = n => XT + 10 * Math.log10(n), xtCoh = n => XT + 20 * Math.log10(n);
+const F2 = fig('f2', f => plot(f, { x0: 1, x1: 64, y0: -45, y1: 0, xlabel: 'number of crossings N', ylabel: 'dB', yfmt: v => v + ' dB',
+  series: [{ name: 'loss', color: C.ink, f: loss }, { name: 'crosstalk', color: C.light, f: xtInc }, { color: C.light, width: 1.3, dash: [5, 4], f: xtCoh }],
+  marker: [[N2, loss(N2), C.ink], [N2, xtInc(N2), C.light]] }));
+const up2 = slider('s2', v => { N2 = v; set('o2', String(v)); set('t2a', String(v)); set('t2b', (IL * v).toFixed(2) + ' dB'); set('t2c', xtInc(v).toFixed(1) + ' dB'); set('t2d', Math.min(0, xtCoh(v)).toFixed(1) + ' dB'); F2.redraw(); });
+start(up1, up2);
+})();
+</script>
+</body>
+</html>

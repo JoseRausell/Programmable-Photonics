@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>General-purpose photonic processors, step by step</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<div class="page">
+<nav><a href="../index.html">← Interactive lab</a></nav>
+
+<h1>General-purpose photonic processors, step by step</h1>
+<p class="byline">Meshes where light can turn back, and what that makes possible.</p>
+
+<p>Feed-forward meshes only let light travel from inputs to outputs. A general-purpose processor instead connects its tunable units in a two-dimensional lattice, square, triangular or hexagonal, where every unit can send light in either direction. Light can then go around closed loops of units, so the same mesh can be programmed as a ring resonator, a delay line, an interferometer or a switch, and many of them at once. The price is that the simple matrix description of feed-forward meshes no longer works.</p>
+
+<h2>Why transfer matrices are not enough</h2>
+<p>In a feed-forward mesh the output is the product of the matrices of each column. As soon as light can come back to a unit it has already crossed, there is no order to multiply in: the light leaving a loop depends on the light that went round it before. The simplest example is a ring formed by one tunable coupler feeding back into itself. The field at the output is the light that passed straight by, plus the light that went round once, plus the light that went round twice, and so on:</p>
+<p class="eq">t = r − (1 − r²) a e<sup>−jφ</sup> Σ<sub>n≥0</sub> (r a e<sup>−jφ</sup>)<sup>n</sup></p>
+<figure>
+<canvas id="f1" height="280"></canvas>
+<div class="ctl"><label>Round trips included <input id="s1" type="range" min="0" max="40" step="1" value="3"></label><span class="val" id="o1"></span></div>
+<figcaption>Transmission of a loop of six units closed by a tunable coupler (κ² = 30 %), keeping only the first few round trips (red) compared with the exact result (dashed).</figcaption>
+</figure>
+<p>With <span class="v" id="t1a"></span> included, the partial sum is still <span class="v" id="t1b"></span> away from the exact response at worst. The series always converges, because some light leaves and some is lost on each trip, but in a large mesh with many coupled loops nobody would sum it by hand.</p>
+
+<h2>Scattering matrices</h2>
+<p>The general method treats the whole mesh at once. Each unit is described by a 4×4 scattering matrix that relates the light leaving its four ports to the light arriving. Ports facing the outside of the mesh are external (E), the others are internal (I) and connected in pairs by the lattice, which a connection matrix Γ encodes. Solving for all the internal fields at once gives the response seen from the outside:</p>
+<p class="eq">S<sub>mesh</sub> = S<sub>EE</sub> + S<sub>EI</sub> Γ (I − S<sub>II</sub> Γ)<sup>−1</sup> S<sub>IE</sub></p>
+<p>The inverse does in one step what the sum above does trip by trip: it includes every path through every loop, in both directions. The complete simulator builds these matrices for meshes of a few dozen units and solves them at every wavelength.</p>
+
+<h2>Rings made of units</h2>
+<p>To program a ring, a closed path of units is set to the cross or bar state so that the light goes round, and one unit on the path is set to an intermediate state that couples the loop to a waveguide outside it. The ring's free spectral range is set by how many units the loop uses, each adding a delay τ (here 12.6 ps, a 900 µm unit):</p>
+<p class="eq">FSR = 1 / (k τ)</p>
+<figure>
+<canvas id="f2" height="280"></canvas>
+<div class="ctl"><label>Units in the loop k <input id="s2" type="range" min="3" max="24" step="1" value="6"></label><span class="val" id="o2"></span></div>
+<figcaption>Transmission of a ring synthesized from k units, each with 0.25 dB loss, coupled with κ² = 15 % by one tunable unit.</figcaption>
+</figure>
+<p>A loop of <span class="v" id="t2a"></span> units gives an FSR of <span class="v" id="t2b"></span>. Longer loops give narrower and more closely spaced resonances, and lose more per round trip.</p>
+
+<h2>Square, triangular or hexagonal</h2>
+<p>Which loops a mesh can form depends on its lattice. The smallest closed path has as many units as the lattice cell has sides, and every other ring uses a combination of cells.</p>
+<table class="data">
+<tr><th>Lattice</th><th>Units in the smallest ring</th><th>Largest FSR (τ = 12.6 ps)</th><th>Possible ring lengths</th></tr>
+<tr><td>Triangular</td><td>3</td><td id="r3"></td><td>3, 4, 5, 6, … units</td></tr>
+<tr><td>Square</td><td>4</td><td id="r4"></td><td>4, 6, 8, … units</td></tr>
+<tr><td>Hexagonal</td><td>6</td><td id="r6"></td><td>6, 10, 12, 14, … units</td></tr>
+</table>
+<p>The triangular mesh offers the shortest and the most varied rings, but needs more units per unit area and every unit has more neighbours to route around. The hexagonal mesh uses fewer units to cover the same area and has been the most common choice for fabricated general-purpose processors, at the cost of a larger smallest ring.</p>
+
+<p class="next"><a href="gpp.html">Open the complete general-purpose processor simulator →</a></p>
+<p class="note">The partial-sum figure uses a loop of six 900 µm units with 0.25 dB loss each. In the complete simulator every unit is a full 4-port MZI and the mesh is solved with the scattering-matrix formula above.</p>
+<footer>Part of the Programmable Photonics interactive lab.</footer>
+</div>
+<script src="guide.js"></script>
+<script>
+(() => {
+const { C, fig, slider, set, plot, cx, add, sub, mul, scl, div, abs2, start, PI } = G;
+const TAU = 12.6e-12, ALPHA = Math.pow(10, -0.25 / 20);
+// loop of k units: round-trip amplitude a = ALPHA^k, phase φ = 2π f k τ; tunable coupler r
+function ringT(fGHz, k, r, nTrips = Infinity) {
+  const a = Math.pow(ALPHA, k), ph = 2 * PI * fGHz * 1e9 * k * TAU, e = scl(cx(Math.cos(-ph), Math.sin(-ph)), a), q = scl(e, r);
+  let s;
+  if (!isFinite(nTrips)) s = div(cx(1), sub(cx(1), q));
+  else { s = cx(0); let term = cx(1); for (let n = 0; n < nTrips; n++) { s = add(s, term); term = mul(term, q); } }
+  return abs2(sub(cx(r), scl(mul(e, s), 1 - r * r)));
+}
+const R1 = Math.sqrt(0.7), K1 = 6, FSR1 = 1 / (K1 * TAU) / 1e9;
+let n1 = 3, k2 = 6;
+const F1 = fig('f1', f => plot(f, { x0: 0, x1: 2 * FSR1, y0: 0, y1: 1.6, xlabel: 'frequency offset (GHz)', ylabel: 'transmission',
+  yticks: [[0, '0'], [0.5, '0.5'], [1, '1'], [1.5, '1.5']],
+  series: [{ color: C.grey, width: 1.4, dash: [5, 4], f: x => ringT(x, K1, R1) }, { color: C.light, f: x => ringT(x, K1, R1, n1), n: 900 }] }));
+const up1 = slider('s1', v => { n1 = v; let mx = 0; for (let i = 0; i <= 400; i++) { const x = 2 * FSR1 * i / 400; mx = Math.max(mx, Math.abs(ringT(x, K1, R1, v) - ringT(x, K1, R1))); }
+  set('o1', String(v)); set('t1a', v === 1 ? '1 round trip' : v + ' round trips'); set('t1b', mx.toFixed(mx < 0.01 ? 4 : 2)); F1.redraw(); });
+
+const R2 = Math.sqrt(0.85);
+const F2 = fig('f2', f => plot(f, { x0: 0, x1: 40, y0: 0, y1: 1, xlabel: 'frequency offset (GHz)', ylabel: 'transmission',
+  series: [{ color: C.ink, f: x => ringT(x, k2, R2), n: 1600 }] }));
+const up2 = slider('s2', v => { k2 = v; set('o2', String(v)); set('t2a', String(v)); set('t2b', (1 / (v * TAU) / 1e9).toFixed(1) + ' GHz'); F2.redraw(); });
+for (const k of [3, 4, 6]) G.$('r' + k).textContent = (1 / (k * TAU) / 1e9).toFixed(1) + ' GHz';
+start(up1, up2);
+})();
+</script>
+</body>
+</html>

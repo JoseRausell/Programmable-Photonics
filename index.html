@@ -141,7 +141,7 @@ footer{border-top:1px solid var(--rule);font-style:normal;color:var(--muted);fon
       <h1>Programmable photonics</h1>
       <p>Programmable photonics covers any photonic integrated circuit whose behaviour can be changed after fabrication, by electrically tuning phase shifters, couplers or resonators. The same chip can then be reconfigured, re-calibrated or corrected for fabrication errors.</p>
       <p>Programmable circuits range from single tunable devices, such as switches, tunable filters and delay lines, to application-specific circuits, such as matrix multipliers, beamformers and switching fabrics. At the most flexible end are general-purpose waveguide meshes, which can be programmed to perform many different functions.</p>
-      <p>This site collects interactive simulations of these devices and circuits. Each one has a 3D view, live plots and the model behind it.</p>
+      <p>This site explains these devices and circuits with interactive simulations. Each component has a step-by-step guide that introduces one effect at a time, followed by a complete simulator with a 3D view, live plots and an emulated layout.</p>
       <div class="cta">
         <a class="btn primary" href="#catalogue">Browse components ↓</a>
       </div>
@@ -153,7 +153,7 @@ footer{border-top:1px solid var(--rule);font-style:normal;color:var(--muted);fon
 <div class="wrap">
   <section id="catalogue">
     <h2>Component catalogue</h2>
-    <p class="lead">Open an available component to run its simulation. Components marked “coming soon” will be added step by step.</p>
+    <p class="lead">Each entry opens its step-by-step guide; the complete simulator is linked at the end of every guide.</p>
     <div class="filters" id="filters">
       <input class="search" id="search" type="search" placeholder="Search components…">
     </div>
@@ -173,40 +173,40 @@ footer{border-top:1px solid var(--rule);font-style:normal;color:var(--muted);fon
    ====================================================================== */
 const COMPONENTS = [
   { id: 'ps',   name: 'Thermo-optic phase shifter', category: 'Building blocks', status: 'available',
-    href: 'components/ps.html', icon: 'ps', tags: ['heater', 'Pπ', 'thermal crosstalk', 'τ'],
+    href: 'components/ps-guide.html', icon: 'ps', tags: ['heater', 'Pπ', 'thermal crosstalk', 'τ'],
     summary: 'Where Pπ comes from: 2D heat conduction in the cross-section, heater–core distance, isolation trenches, thermal crosstalk and time response.' },
   { id: 'dc',   name: 'Directional coupler', category: 'Building blocks', status: 'available',
-    href: 'components/dc.html', icon: 'dc', tags: ['coupled modes', 'gap', 'wavelength'],
+    href: 'components/dc-guide.html', icon: 'dc', tags: ['coupled modes', 'gap', 'wavelength'],
     summary: 'Coupled-mode theory: power exchange versus gap, length and wavelength, asymmetry, fabrication tolerance and link to the MZI imbalance.' },
   { id: 'mmi',  name: 'MMI coupler', category: 'Building blocks', status: 'available',
-    href: 'components/mmi.html', icon: 'mmi', tags: ['self-imaging', '1×2 · 2×2', 'imbalance'],
+    href: 'components/mmi-guide.html', icon: 'mmi', tags: ['self-imaging', '1×2 · 2×2', 'imbalance'],
     summary: 'Self-imaging in 1×2 and 2×2 MMIs by modal propagation analysis: field map, imaging lengths, imbalance, phase and equivalent MZI error.' },
   { id: 'xing', name: 'Waveguide crossing', category: 'Building blocks', status: 'available',
-    href: 'components/xing.html', icon: 'xing', tags: ['diffraction', 'tapered crossing', 'crosstalk', 'cascade'],
+    href: 'components/xing-guide.html', icon: 'xing', tags: ['diffraction', 'tapered crossing', 'crosstalk', 'cascade'],
     summary: 'Two waveguides crossing at 90°: diffraction in the intersection, tapered MMI-like crossings with an optimum centre width, insertion loss, crosstalk and cascades of N crossings.' },
   { id: 'mzi',  name: 'MZI · tunable basic unit (TBU)', category: 'Building blocks', status: 'available',
-    href: 'components/mzi.html', icon: 'tbu', tags: ['tunable coupler', 'dual drive', 'internal + external', 'Iπ · Vπ · Pπ'],
+    href: 'components/mzi-guide.html', icon: 'tbu', tags: ['tunable coupler', 'dual drive', 'internal + external', 'Iπ · Vπ · Pπ'],
     summary: 'The Mach–Zehnder interferometer as the tunable basic unit: one internal phase shifter, dual drive (two internal) or internal + external. Transfer matrix as a product of blocks, MMI imbalance and thermo-optic tuning.' },
   { id: 'ring', name: 'Ring & racetrack (all-pass)', category: 'Building blocks', status: 'available',
-    href: 'components/ring.html', icon: 'ring', tags: ['FSR', 'Q factor', 'backscattering'],
+    href: 'components/ring-guide.html', icon: 'ring', tags: ['FSR', 'Q factor', 'backscattering'],
     summary: 'Single-bus ring and racetrack: coupling regimes, Q factor, resonance splitting from backscattering, and thermal tuning.' },
   { id: 'adddrop', name: 'Add-drop ring & racetrack', category: 'Building blocks', status: 'available',
-    href: 'components/adddrop.html', icon: 'adddrop', tags: ['drop port', 'filter', 'backscattering'],
+    href: 'components/adddrop-guide.html', icon: 'adddrop', tags: ['drop port', 'filter', 'backscattering'],
     summary: 'Double-bus ring and racetrack filter: through and drop responses, critical coupling, Q factor, backscattering (reflection and add port) and thermal tuning with a side-wall heater.' },
   { id: 'pd',   name: 'Photodetectors', category: 'Building blocks', status: 'available',
-    href: 'components/pd.html', icon: 'pd', tags: ['Ge PIN', 'balanced', 'coherent 90° hybrid', 'noise'],
+    href: 'components/pd-guide.html', icon: 'pd', tags: ['Ge PIN', 'balanced', 'coherent 90° hybrid', 'noise'],
     summary: 'Three detectors in one page: Ge-on-Si PIN photodiode (responsivity, bandwidth, noise), balanced photodetector (CMRR, RIN cancellation, LO detection) and coherent receiver with a 90° hybrid (I/Q, constellations, impairments).' },
   { id: 'ff',   name: 'Feed-forward mesh (Reck / Clements)', category: 'Programmable circuits', status: 'available',
-    href: 'components/ff.html', icon: 'ff', tags: ['unitary', 'Reck · Clements', 'fidelity'],
+    href: 'components/ff-guide.html', icon: 'ff', tags: ['unitary', 'Reck · Clements', 'fidelity'],
     summary: 'Triangular (Reck) and rectangular (Clements) MZI meshes for arbitrary N×N unitaries: theory, decomposition, programming, hand editing of each MZI and robustness to errors and loss.' },
   { id: 'osw',  name: 'Optical circuit switches', category: 'Programmable circuits', status: 'available',
-    href: 'components/osw.html', icon: 'osw', tags: ['crossbar', 'Beneš', 'Spanke–Beneš', 'Omega'],
+    href: 'components/osw-guide.html', icon: 'osw', tags: ['crossbar', 'Beneš', 'Spanke–Beneš', 'Omega'],
     summary: 'N×N switch fabrics of 2×2 MZI switches (N = 4 to 32): crossbar, Beneš, Spanke–Beneš and Omega architectures, routing algorithms, blocking, insertion loss and crosstalk.' },
   { id: 'wb',   name: 'Microring weight bank', category: 'Programmable circuits', status: 'available',
-    href: 'components/wb.html', icon: 'wb', tags: ['WDM', 'dot product', 'balanced detection'],
+    href: 'components/wb-guide.html', icon: 'wb', tags: ['WDM', 'dot product', 'balanced detection'],
     summary: 'Photonic dot product: inputs on WDM channels set by all-pass ring modulators, weights by add-drop rings, summation by balanced photodetection, inter-channel crosstalk and calibration.' },
   { id: 'gpp',  name: 'General-purpose processor', category: 'Programmable circuits', status: 'available',
-    href: 'components/gpp.html', icon: 'hex', tags: ['square · triangular · hexagonal', 'S-parameters', 'recirculation'],
+    href: 'components/gpp-guide.html', icon: 'hex', tags: ['square · triangular · hexagonal', 'S-parameters', 'recirculation'],
     summary: 'Recirculating waveguide meshes simulated with scattering parameters: choose the topology, the input and output ports and the state of every PUC, and see routes and synthesized ring resonators in power and wavelength.' }
 ];
 

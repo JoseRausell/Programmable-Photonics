@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The ring resonator, step by step</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<div class="page">
+<nav><a href="../index.html">← Interactive lab</a></nav>
+
+<h1>The ring resonator, step by step</h1>
+<p class="byline">A loop of waveguide next to a bus, and the sharp dips it carves into the spectrum.</p>
+
+<p>Bend a waveguide into a closed loop and place it next to a straight one. Some light crosses into the ring, goes around, and meets the light still arriving in the bus. At most wavelengths the round trip adds a random phase and nothing special happens. At the wavelengths where a whole number of wavelengths fits in the ring, the light that went round adds up in phase with itself, power builds up inside the ring, and the light leaving through the bus can almost vanish. These resonances make rings the basic wavelength filter, modulator and sensor of integrated photonics.</p>
+
+<h2>Resonances and coupling</h2>
+<p>For a ring of length L, the resonances are at the wavelengths where n<sub>eff</sub>L is a whole number of wavelengths, separated by the free spectral range FSR = λ² / (n<sub>g</sub> L). With a self-coupling r (the fraction of field that stays in the bus) and a round-trip amplitude a, the bus transmission is</p>
+<p class="eq">T = (a² − 2ar cos φ + r²) / (1 − 2ar cos φ + a²r²)</p>
+<p>with φ the round-trip phase. How deep each dip goes depends on how r compares with a.</p>
+<figure>
+<canvas id="f1a" height="160"></canvas>
+<canvas id="f1b" height="260"></canvas>
+<div class="ctl"><label>Power coupled into the ring κ² <input id="s1" type="range" min="-3.3" max="-1" step="0.01" value="-2.37"></label><span class="val" id="o1"></span></div>
+<figcaption>Top: the ring at the resonance near 1550 nm, with the light inside drawn by its power. Bottom: bus transmission over two free spectral ranges. Ring radius 10 µm, 3 dB/cm loss.</figcaption>
+</figure>
+<p>With κ² = <span class="v" id="t1a"></span>, the ring is <span class="v" id="t1b"></span>: <span id="t1c"></span> At resonance the power circulating inside is <span class="v" id="t1d"></span> times the input power, and the dip reaches <span class="v" id="t1e"></span>. The FSR of this ring is <span class="v" id="t1f"></span>.</p>
+
+<h2>Quality factor</h2>
+<p>The width of a resonance tells how long light stays in the ring before it escapes, through the bus or by loss. The quality factor Q = λ / Δλ compares the resonance wavelength with its full width at half depth. Lower propagation loss means narrower resonances, up to the limit set by the coupling.</p>
+<figure>
+<canvas id="f2" height="270"></canvas>
+<div class="ctl"><label>Propagation loss <input id="s2" type="range" min="0.3" max="10" step="0.1" value="3"></label><span class="val" id="o2"></span></div>
+<figcaption>One resonance, zoomed in, for a fixed coupling of κ² = 1 %. The grey band marks the full width at half depth.</figcaption>
+</figure>
+<p>At <span class="v" id="t2a"></span> the intrinsic Q (loss only) is <span class="v" id="t2b"></span>, and with the bus attached the loaded Q is <span class="v" id="t2c"></span>, a resonance <span class="v" id="t2d"></span> wide.</p>
+
+<h2>Split resonances</h2>
+<p>Sidewall roughness reflects a tiny part of the light travelling clockwise into the counter-clockwise direction. In a high-Q ring the light passes the same roughness thousands of times, so even weak backscattering couples the two directions. The single resonance splits into a pair, one for each combination of the two directions, and some light comes back out of the input.</p>
+<figure>
+<canvas id="f3" height="270"></canvas>
+<div class="ctl"><label>Backscattering strength <input id="s3" type="range" min="0" max="60" step="0.5" value="12"></label><span class="val" id="o3"></span></div>
+<figcaption>Transmission around one critically coupled resonance with a loaded linewidth of 30 pm, for increasing coupling between the clockwise and counter-clockwise modes.</figcaption>
+</figure>
+<p>With a backscattering rate of <span class="v" id="t3a"></span>, the two dips are <span class="v" id="t3b"></span> apart. Splitting shows up as soon as the coupling between directions is comparable with the linewidth, which is why it appears mostly in the best, narrowest rings.</p>
+
+<h2>Thermal tuning</h2>
+<p>Heating the ring raises its index and moves every resonance to longer wavelength by about λ (dn/dT) ΔT / n<sub>g</sub>, roughly 70 pm per kelvin in silicon. A heater on the ring therefore lines a resonance up with a laser, or moves it away.</p>
+<figure>
+<canvas id="f4" height="270"></canvas>
+<div class="ctl"><label>Ring temperature rise ΔT <input id="s4" type="range" min="0" max="15" step="0.1" value="4"></label><span class="val" id="o4"></span></div>
+<figcaption>The resonance near 1550 nm as the ring heats up. The dashed line is a laser fixed at 1550.4 nm.</figcaption>
+</figure>
+<p>At ΔT = <span class="v" id="t4a"></span> the resonance has moved by <span class="v" id="t4b"></span>, and the laser sees a transmission of <span class="v" id="t4c"></span>. Moving a resonance across a full FSR would need about <span class="v" id="t4d"></span> of heating, so in practice rings are tuned over a fraction of it.</p>
+
+<p class="next"><a href="ring.html">Open the complete ring simulator →</a></p>
+<p class="note">Model: 10 µm radius, n<sub>eff</sub> = 2.44 and n<sub>g</sub> = 4.2 at 1550 nm with first-order dispersion, dn/dT = 1.86 × 10⁻⁴ K⁻¹. The split resonances use coupled-mode theory with two counter-propagating modes.</p>
+<footer>Part of the Programmable Photonics interactive lab.</footer>
+</div>
+<script src="guide.js"></script>
+<script>
+(() => {
+const { PI, C, fig, slider, set, fmt, plot, label, start } = G;
+const L0 = 1.55, NEFF = 2.44, NG = 4.2, DNDT = 1.86e-4;
+const MORD = Math.round(NEFF * 2 * PI * 10 / L0), LR = MORD * L0 / NEFF; // ring length (µm), resonance at 1550
+const neff = l => NEFF - (NG - NEFF) * (l - L0) / L0;
+const aOf = dBcm => Math.pow(10, -dBcm * LR * 1e-4 / 20);
+const Tap = (l, r, a, dT = 0) => { const ph = 2 * PI * (neff(l) + DNDT * dT) * LR / l, c = Math.cos(ph); return (a * a - 2 * a * r * c + r * r) / (1 - 2 * a * r * c + a * a * r * r); };
+const FSR = L0 * L0 / (NG * LR) * 1000; // nm
+const nm = v => (v * 1000).toFixed(1);
+const fwhm = (r, a) => { const T0 = Tap(L0, r, a), half = (1 + T0) / 2; let d = 0; while (d < 2e-3 && Tap(L0 + d, r, a) < half) d += 2e-7; return 2 * d * 1000; }; // nm
+
+let k2 = Math.pow(10, -2.37), loss2 = 3, beta = 12, dT4 = 4;
+const a3 = aOf(3);
+const F1a = fig('f1a', f => {
+  const { ctx, W, H } = f, r = Math.sqrt(1 - k2), cx0 = W / 2, R = Math.min(52, H * 0.33), yb = H * 0.5 + R + 10;
+  const T = Tap(L0, r, a3), build = (1 - r * r) / ((1 - a3 * r) ** 2);
+  const lvl = Math.min(1, build / 60);
+  ctx.lineWidth = 7; ctx.strokeStyle = C.si; ctx.beginPath(); ctx.arc(cx0, yb - R - 6, R, 0, 2 * PI); ctx.stroke();
+  ctx.strokeStyle = `rgba(208,48,42,${0.15 + 0.85 * Math.sqrt(lvl)})`; ctx.lineWidth = 1.2 + 5 * lvl; ctx.beginPath(); ctx.arc(cx0, yb - R - 6, R, 0, 2 * PI); ctx.stroke();
+  G.guide(ctx, [[60, yb], [cx0, yb]], 1); G.guide(ctx, [[cx0, yb], [W - 60, yb]], T);
+  label(ctx, 'in', 52, yb, 'right', 'middle', C.ink); label(ctx, fmt.pct(T), W - 52, yb, 'left', 'middle', C.ink);
+  label(ctx, '×' + build.toFixed(build < 10 ? 1 : 0) + ' inside', cx0 + R + 14, yb - R - 6, 'left', 'middle', C.ink);
+});
+const F1b = fig('f1b', f => { const r = Math.sqrt(1 - k2);
+  plot(f, { x0: L0 - FSR / 1000, x1: L0 + FSR / 1000, y0: 0, y1: 1, xlabel: 'wavelength (nm)', ylabel: 'transmission', xfmt: v => nm(v), series: [{ color: C.ink, f: l => Tap(l, r, a3), n: 2400 }] }); });
+const up1 = slider('s1', v => { k2 = Math.pow(10, v); const r = Math.sqrt(1 - k2), T0 = Tap(L0, r, a3), build = (1 - r * r) / ((1 - a3 * r) ** 2);
+  set('o1', fmt.pct(k2, 2)); set('t1a', fmt.pct(k2, 2));
+  const crit = 1 - a3 * a3, rel = k2 / crit;
+  if (rel < 0.85) { set('t1b', 'under-coupled'); set('t1c', 'less light enters the ring than it loses per round trip, so the dip is shallow and narrow.'); }
+  else if (rel > 1.18) { set('t1b', 'over-coupled'); set('t1c', 'light leaves the ring faster than it is lost, so the dip broadens and gets shallower again.'); }
+  else { set('t1b', 'close to critical coupling'); set('t1c', 'the coupling matches the loss (r ≈ a), and the light leaving the ring cancels the light passing by.'); }
+  set('t1d', build.toFixed(1)); set('t1e', T0 < 1e-4 ? 'below −40 dB' : (10 * Math.log10(T0)).toFixed(1) + ' dB'); set('t1f', FSR.toFixed(2) + ' nm');
+  F1a.redraw(); F1b.redraw(); });
+
+const F2 = fig('f2', f => { const a = aOf(loss2), r = Math.sqrt(0.99), w = fwhm(r, a) / 1000, T0 = Tap(L0, r, a);
+  plot(f, { x0: L0 - 0.0001, x1: L0 + 0.0001, y0: 0, y1: 1, xlabel: 'wavelength − 1550 nm (pm)', ylabel: 'transmission', xfmt: v => ((v - L0) * 1e6).toFixed(0),
+    bars: [{ x: L0, w, y: 1, base: 0, color: 'rgba(0,0,0,0.06)' }], series: [{ color: C.ink, f: l => Tap(l, r, a), n: 900 }] }); });
+const up2 = slider('s2', v => { loss2 = v; const a = aOf(v), r = Math.sqrt(0.99), w = fwhm(r, a), alpha = v * Math.log(10) / 10 * 100; // 1/m
+  const Qi = 2 * PI * NG / (L0 * 1e-6 * alpha);
+  set('o2', v.toFixed(1) + ' dB/cm'); set('t2a', v.toFixed(1) + ' dB/cm'); set('t2b', Math.round(Qi).toLocaleString('en')); set('t2c', Math.round(L0 / (w / 1000)).toLocaleString('en')); set('t2d', (w * 1000).toFixed(0) + ' pm'); F2.redraw(); });
+
+// coupled-mode doublet, units of pm: gamma = half linewidth (loaded), critical coupling gi = ge
+const GAM = 15, GE = 7.5;
+const Tsplit = (d, b) => { const { cx, div, sub, add, abs2 } = G;
+  const t = sub(cx(1), add(div(cx(GE), cx(GAM, d - b)), div(cx(GE), cx(GAM, d + b)))); return abs2(t); };
+const F3 = fig('f3', f => plot(f, { x0: -100, x1: 100, y0: 0, y1: 1, xlabel: 'detuning (pm)', ylabel: 'transmission',
+  series: [{ color: C.grey, width: 1.3, dash: [5, 4], f: d => Tsplit(d, 0) }, { color: C.ink, f: d => Tsplit(d, beta), n: 800 }] }));
+const up3 = slider('s3', v => { beta = v; set('o3', v.toFixed(1) + ' pm'); set('t3a', v.toFixed(1) + ' pm');
+  // find dips
+  let best = 0, bx = 0; for (let d = 0; d <= 100; d += 0.05) { const t = Tsplit(d, v); if (d === 0 || t < best) { best = t; bx = d; } }
+  set('t3b', bx < 0.3 ? 'not resolved (one dip)' : (2 * bx).toFixed(1) + ' pm'); F3.redraw(); });
+
+const SHIFT = L0 * DNDT / NG * 1000; // nm/K
+const LAS = 1.5504;
+const F4 = fig('f4', f => { const r = Math.sqrt(1 - (1 - a3 * a3) * 1.6);
+  plot(f, { x0: 1.5495, x1: 1.5515, y0: 0, y1: 1, xlabel: 'wavelength (nm)', ylabel: 'transmission', xfmt: v => nm(v),
+    vlines: [{ x: LAS, color: C.light, label: 'laser' }], series: [{ color: C.grey, width: 1.3, dash: [5, 4], f: l => Tap(l, r, a3), n: 900 }, { color: C.ink, f: l => Tap(l, r, a3, dT4), n: 900 }],
+    marker: [[LAS, Tap(LAS, r, a3, dT4), C.light]] }); });
+const up4 = slider('s4', v => { dT4 = v; const r = Math.sqrt(1 - (1 - a3 * a3) * 1.6);
+  set('o4', v.toFixed(1) + ' K'); set('t4a', v.toFixed(1) + ' K'); set('t4b', (SHIFT * v * 1000).toFixed(0) + ' pm'); set('t4c', fmt.pct(Tap(LAS, r, a3, v))); set('t4d', (FSR / SHIFT).toFixed(0) + ' K'); F4.redraw(); });
+
+start(up1, up2, up3, up4);
+})();
+</script>
+</body>
+</html>

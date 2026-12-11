@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The MMI coupler, step by step</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<div class="page">
+<nav><a href="../index.html">← Interactive lab</a></nav>
+
+<h1>The MMI coupler, step by step</h1>
+<p class="byline">A wide waveguide that makes copies of its input, and how to use those copies to split light.</p>
+
+<p>A multimode interference (MMI) coupler is a short, wide section of waveguide placed between narrow input and output waveguides. The input excites many modes of the wide section, each travelling at a slightly different speed. As they drift in and out of phase, they rebuild the input field at certain lengths, sometimes as a single copy and sometimes as several. Placing output waveguides where the copies form turns the MMI into a splitter. MMIs are popular in programmable circuits because they are more tolerant to fabrication and wavelength than directional couplers.</p>
+
+<h2>Images of the input</h2>
+<p>For a section of effective width W<sub>e</sub> and index n, the two lowest modes beat with a period</p>
+<p class="eq">L<sub>π</sub> = 4 n W<sub>e</sub>² / (3λ)</p>
+<p>and everything happens at simple fractions of it. If the input is in the centre, only the symmetric modes are excited and the field splits into two equal copies at 3L<sub>π</sub>/8. This is the 1×2 MMI.</p>
+<figure>
+<canvas id="f1" height="250"></canvas>
+<div class="ctl"><label>Output position L <input id="s1" type="range" min="0" max="66" step="0.2" value="33.1"></label><span class="val" id="o1"></span></div>
+<figcaption>Intensity inside a 6 µm wide MMI fed in the centre, seen from above. Light travels left to right. The dashed line is where the output waveguides would start.</figcaption>
+</figure>
+<p>For this MMI L<sub>π</sub> = <span class="v" id="t1a"></span>. Cutting the MMI at L = <span class="v" id="t1b"></span> sends <span class="v" id="t1c"></span> and <span class="v" id="t1d"></span> into the two outputs. Away from 3L<sub>π</sub>/8 the field is not a clean pair of spots, and light that misses the output waveguides is lost.</p>
+
+<h2>The 2×2 MMI</h2>
+<p>An input away from the centre excites all the modes. The field then forms a mirrored copy at 3L<sub>π</sub>, a direct copy at 6L<sub>π</sub>, and two copies of equal power halfway, at 3L<sub>π</sub>/2. With inputs and outputs a quarter of the width from each edge, that length gives a 2×2 coupler that splits 50:50 like a directional coupler. If the inputs sit a third of the width from the edges, some modes are never excited and the same split happens three times sooner, at L<sub>π</sub>/2.</p>
+<figure>
+<canvas id="f2" height="250"></canvas>
+<div class="ctl"><label>Output position L <input id="s2" type="range" min="0" max="265" step="0.5" value="132.4"></label><span class="val" id="o2"></span></div>
+<figcaption>The same MMI fed from the upper input, a quarter of the width from the edge.</figcaption>
+</figure>
+<p>At L = <span class="v" id="t2a"></span>, the upper output receives <span class="v" id="t2b"></span> and the lower one <span class="v" id="t2c"></span>. The two outputs of a 3 dB MMI also leave with a 90° phase difference, the same as a 50:50 directional coupler, so either one can be used inside an MZI.</p>
+
+<h2>Fabrication tolerance</h2>
+<p>L<sub>π</sub> depends on the square of the width, so a width error moves the images away from the output waveguides. The excess loss grows with how far the light has travelled, so longer MMIs are more sensitive.</p>
+<figure>
+<canvas id="f3" height="270"></canvas>
+<div class="ctl"><label>Width error δW <input id="s3" type="range" min="-300" max="300" step="5" value="100"></label><span class="val" id="o3"></span></div>
+<figcaption>Total power reaching the two outputs when the fabricated width differs from the design, for the 1×2 (black) and the 2×2 (red) MMI.</figcaption>
+</figure>
+<p>A width error of <span class="v" id="t3a"></span> costs <span class="v" id="t3b"></span> in the 1×2 and <span class="v" id="t3c"></span> in the 2×2. Because the two images move together, the split stays close to 50:50; what suffers first is the loss. That makes MMIs a good choice when balance matters more than a few tenths of a decibel.</p>
+
+<p class="next"><a href="mmi.html">Open the complete MMI simulator →</a></p>
+<p class="note">Model: ideal modes of a section with hard walls at the effective width, propagation constants in the paraxial approximation, Gaussian input and output waveguides with a 0.9 µm field radius. The complete simulator includes the wavelength and the access waveguide width.</p>
+<footer>Part of the Programmable Photonics interactive lab.</footer>
+</div>
+<script src="guide.js"></script>
+<script>
+(() => {
+const { PI, C, fig, slider, set, fmt, heatmap, label, start } = G;
+const WE = 6, N = 2.85, LAM = 1.55, M = 30, NX = 160, W0 = 0.9;
+const Lpi = w => 4 * N * w * w / (3 * LAM);
+const LP = Lpi(WE);
+const xs = Array.from({ length: NX }, (_, i) => WE * (i + 0.5) / NX), dx = WE / NX;
+const gauss = (x, c) => Math.exp(-(((x - c) / W0) ** 2));
+const gnorm = Math.sqrt(xs.reduce((a, x) => a + gauss(x, WE / 2) ** 2, 0) * dx);
+function coeffs(c, w = WE) { return Array.from({ length: M }, (_, m) => xs.reduce((a, x) => a + Math.sqrt(2 / w) * Math.sin((m + 1) * PI * x / w) * gauss(x, c) / gnorm, 0) * dx); }
+function field(cs, z, w = WE) { const L = Lpi(w); const re = new Float64Array(NX), im = new Float64Array(NX);
+  for (let m = 0; m < M; m++) { const ph = (m + 1) ** 2 * PI * z / (3 * L), c = Math.cos(ph) * cs[m], s = Math.sin(ph) * cs[m];
+    for (let i = 0; i < NX; i++) { const p = Math.sqrt(2 / w) * Math.sin((m + 1) * PI * xs[i] / w); re[i] += p * c; im[i] += p * s; } }
+  return [re, im]; }
+function overlap([re, im], c) { let a = 0, b = 0; for (let i = 0; i < NX; i++) { const g = gauss(xs[i], c) / gnorm; a += re[i] * g * dx; b += im[i] * g * dx; } return a * a + b * b; }
+
+const C1 = coeffs(WE / 2), C2 = coeffs(WE / 4);
+function mapData(cs, zmax, nz) { const d = new Float32Array(NX * nz); let mx = 0;
+  for (let k = 0; k < nz; k++) { const [re, im] = field(cs, zmax * (k + 0.5) / nz); for (let i = 0; i < NX; i++) { const v = re[i] * re[i] + im[i] * im[i]; d[i * nz + k] = v; if (v > mx) mx = v; } }
+  for (let k = 0; k < d.length; k++) d[k] = Math.sqrt(d[k] / mx); return d; }
+const MAP1 = { zmax: 3 * LP / 4, nz: 300 }, MAP2 = { zmax: 3 * LP, nz: 420 };
+MAP1.d = mapData(C1, MAP1.zmax, MAP1.nz); MAP2.d = mapData(C2, MAP2.zmax, MAP2.nz);
+
+function drawMMI(f, map, L, ins, outs, marks) {
+  const { ctx, W, H } = f, x0 = 70, x1 = W - 84, y0 = 26, y1 = H - 40, h = y1 - y0;
+  ctx.fillStyle = '#f3f3f3'; ctx.fillRect(x0, y0, x1 - x0, h);
+  heatmap(ctx, map.d, map.nz, NX, x0, y0, x1 - x0, h);
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 1; ctx.strokeRect(x0, y0, x1 - x0, h);
+  const Y = x => y0 + h * x / WE, X = z => x0 + (x1 - x0) * z / map.zmax;
+  for (const c of ins) { ctx.fillStyle = C.si; ctx.fillRect(x0 - 40, Y(c) - 4, 40, 8); ctx.fillStyle = C.light; ctx.fillRect(x0 - 40, Y(c) - 2.5, 40, 5); }
+  const xl = X(Math.min(L, map.zmax)), F = field(ins.length && ins[0] === WE / 2 ? C1 : C2, L);
+  ctx.strokeStyle = C.ink; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(xl, y0 - 8); ctx.lineTo(xl, y1 + 8); ctx.stroke(); ctx.setLineDash([]);
+  const pw = outs.map(c => overlap(F, c));
+  outs.forEach((c, i) => { label(ctx, fmt.pct(pw[i]), x1 + 10, Y(c), 'left', 'middle', C.ink); ctx.fillStyle = C.si; ctx.fillRect(xl, Y(c) - 4, 6, 8); });
+  for (const [z, s] of marks) { if (z > map.zmax) continue; ctx.strokeStyle = C.muted; ctx.beginPath(); ctx.moveTo(X(z), y1); ctx.lineTo(X(z), y1 + 5); ctx.stroke(); label(ctx, s, X(z), y1 + 8, 'center', 'top'); }
+  label(ctx, 'in', x0 - 44, Y(ins[0]), 'right', 'middle', C.ink);
+  return pw;
+}
+let L1 = 3 * LP / 8, L2 = 3 * LP / 2, dW = 0.1;
+const F1 = fig('f1', f => drawMMI(f, MAP1, L1, [WE / 2], [WE / 4, 3 * WE / 4], [[0, '0'], [3 * LP / 8, '3Lπ/8'], [3 * LP / 4, '3Lπ/4']]));
+const up1 = slider('s1', v => { L1 = v; const F = field(C1, v); set('o1', v.toFixed(1) + ' µm'); set('t1a', LP.toFixed(1) + ' µm'); set('t1b', v.toFixed(1) + ' µm');
+  set('t1c', fmt.pct(overlap(F, WE / 4))); set('t1d', fmt.pct(overlap(F, 3 * WE / 4))); F1.redraw(); });
+const F2 = fig('f2', f => drawMMI(f, MAP2, L2, [WE / 4], [WE / 4, 3 * WE / 4], [[0, '0'], [3 * LP / 2, '3Lπ/2'], [3 * LP, '3Lπ']]));
+const up2 = slider('s2', v => { L2 = v; const F = field(C2, v); set('o2', v.toFixed(1) + ' µm'); set('t2a', v.toFixed(1) + ' µm');
+  set('t2b', fmt.pct(overlap(F, WE / 4))); set('t2c', fmt.pct(overlap(F, 3 * WE / 4))); F2.redraw(); });
+
+// tolerance: design length fixed, actual width WE+δ; ports keep their absolute positions
+function tol(d, which) { const w = WE + d; const cs = which ? coeffsW(WE / 4, w) : coeffsW(WE / 2, w); const F = fieldW(cs, which ? 3 * LP / 2 : 3 * LP / 8, w);
+  return overlapW(F, WE / 4, w) + overlapW(F, 3 * WE / 4, w); }
+// versions on a grid that follows the actual width, centred like the design
+function grid(w) { const off = (w - WE) / 2; return Array.from({ length: NX }, (_, i) => w * (i + 0.5) / NX).map(x => [x, x - off]); }
+function coeffsW(c, w) { const g = grid(w), d = w / NX; return Array.from({ length: M }, (_, m) => g.reduce((a, [x, xd]) => a + Math.sqrt(2 / w) * Math.sin((m + 1) * PI * x / w) * gauss(xd, c) / gnorm, 0) * d); }
+function fieldW(cs, z, w) { const L = Lpi(w), g = grid(w); const re = new Float64Array(NX), im = new Float64Array(NX);
+  for (let m = 0; m < M; m++) { const ph = (m + 1) ** 2 * PI * z / (3 * L), c = Math.cos(ph) * cs[m], s = Math.sin(ph) * cs[m];
+    for (let i = 0; i < NX; i++) { const p = Math.sqrt(2 / w) * Math.sin((m + 1) * PI * g[i][0] / w); re[i] += p * c; im[i] += p * s; } } return [re, im, g, w]; }
+function overlapW([re, im, g, w], c) { let a = 0, b = 0, d = w / NX; for (let i = 0; i < NX; i++) { const q = gauss(g[i][1], c) / gnorm; a += re[i] * q * d; b += im[i] * q * d; } return a * a + b * b; }
+const DS = Array.from({ length: 61 }, (_, i) => -0.3 + 0.01 * i);
+const T1 = DS.map(d => [d * 1000, tol(d, 0)]), T2 = DS.map(d => [d * 1000, tol(d, 1)]);
+const n1 = T1[30][1], n2 = T2[30][1]; T1.forEach(p => p[1] /= n1); T2.forEach(p => p[1] /= n2);
+const interp = (T, x) => { for (let i = 1; i < T.length; i++) if (T[i][0] >= x) { const t = (x - T[i - 1][0]) / (T[i][0] - T[i - 1][0]); return T[i - 1][1] + t * (T[i][1] - T[i - 1][1]); } return T[T.length - 1][1]; };
+const F3 = fig('f3', f => G.plot(f, { x0: -300, x1: 300, y0: 0, y1: 1, xlabel: 'width error δW (nm)', ylabel: 'relative transmission',
+  series: [{ name: '1×2', color: C.ink, pts: T1 }, { name: '2×2', color: C.light, pts: T2 }],
+  marker: [[dW * 1000, interp(T1, dW * 1000), C.ink], [dW * 1000, interp(T2, dW * 1000), C.light]] }));
+const lossdB = t => (-10 * Math.log10(Math.max(t, 1e-6))).toFixed(2) + ' dB';
+const up3 = slider('s3', v => { dW = v / 1000; set('o3', (v > 0 ? '+' : '') + v + ' nm'); set('t3a', (v > 0 ? '+' : '') + v + ' nm');
+  set('t3b', lossdB(interp(T1, v))); set('t3c', lossdB(interp(T2, v))); F3.redraw(); });
+
+start(up1, up2, up3);
+})();
+</script>
+</body>
+</html>
