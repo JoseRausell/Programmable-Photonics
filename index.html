@@ -3,373 +3,268 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Programmable Photonics · Interactive Lab</title>
+<title>Programmable Photonics Interactive Lab</title>
+<meta name="description" content="Step-by-step guides and browser simulations of programmable photonic devices and circuits: phase shifters, couplers, MZIs, rings, detectors, meshes, switches, weight banks and recirculating processors.">
 <style>
-:root{
-  --bg:#0c1016; --card:#141a22; --card2:#10151c; --line:#243041; --text:#e6edf3; --muted:#8b98a9;
-  --accent:#ffcc66; --glow:#ff4d6d; --blue:#4aa8ff; --green:#5fd38d; --purple:#c792ea;
-}
+:root{--bg:#fff;--ink:#161616;--muted:#5c5c5c;--rule:#e2e2e2;--link:#1d4f91;--light:#d0302a;--panel:#f7f7f5}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
-a{color:inherit}
-.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
-
-/* hero */
-.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);background:radial-gradient(ellipse at 70% 40%,#16202c 0%,#0c1016 70%)}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:center;padding-top:44px;padding-bottom:40px}
-@media (max-width:900px){.hero .wrap{grid-template-columns:1fr}}
-.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600}
-.hero h1{font-size:40px;line-height:1.1;margin:10px 0 14px;font-weight:700;letter-spacing:-.01em}
-.hero p{color:#c3cdd8;margin:0 0 12px;max-width:600px}
-.hero .cta{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;gap:6px;text-decoration:none;border:1px solid var(--line);background:#1a2330;color:var(--text);border-radius:9px;padding:8px 14px;font-size:14px;cursor:pointer}
-.btn:hover{background:#223046}
-.btn.primary{background:#2d2615;border-color:#6b5a2b;color:var(--accent)}
-#mesh{width:100%;height:auto;display:block}
-
-/* concepts */
-section{padding:34px 0 8px}
-h2{font-size:22px;margin:0 0 6px}
-.lead{color:var(--muted);margin:0 0 18px;max-width:820px}
-.concepts{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
-.concept{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
-.concept h3{margin:8px 0 6px;font-size:16px}
-.concept p{margin:0;color:#b9c4cf;font-size:14px}
-.concept svg{width:100%;height:84px;display:block;background:var(--card2);border-radius:8px}
-
-/* catalogue */
-.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 16px}
-.chip{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
-.chip.on{background:#223046;color:var(--text);border-color:#34465f}
-.search{margin-left:auto;background:#0f141b;border:1px solid var(--line);color:var(--text);border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;min-width:220px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
-.comp{position:relative;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-decoration:none;transition:transform .15s,border-color .15s,box-shadow .15s}
-a.comp:hover{transform:translateY(-2px);border-color:#4a5d78;box-shadow:0 10px 30px rgba(0,0,0,.35)}
-.comp .ill{height:130px;background:radial-gradient(ellipse at 50% 40%,#18212d 0%,#0e131a 80%);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center}
-.comp .ill svg{width:88%;height:110px}
-.comp .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
-.comp h3{margin:0;font-size:16px}
-.comp p{margin:0;color:#b9c4cf;font-size:13.5px;flex:1}
-.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
-.tag{font-size:11.5px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 7px}
-.badge{position:absolute;z-index:2;top:10px;right:10px;font-size:11px;font-weight:600;letter-spacing:.04em;border-radius:999px;padding:2px 9px}
-.badge.ok{background:#14271d;color:var(--green);border:1px solid rgba(95,211,141,.4)}
-.badge.soon{background:#1a212b;color:var(--muted);border:1px solid var(--line)}
-.comp.soon{opacity:.62}
-.comp.soon .ill svg{filter:grayscale(.6)}
-.cat{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
-.empty{color:var(--muted);padding:20px 0}
-footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);margin-top:40px;padding:18px 0 30px}
-/* svg glow animation */
-.flow{stroke-dasharray:6 14;animation:flow 1.4s linear infinite}
-@keyframes flow{to{stroke-dashoffset:-40}}
-@media (prefers-reduced-motion:reduce){.flow{animation:none}}
-
-/* ===== style-lab override ===== */
-
-:root{--bg:#f3efe6;--paper:#fbf9f4;--ink:#1f1d1a;--muted:#6f685c;--rule:#d8d0c0;--accent:#c23b22;--accent2:#1f4e79;
-  --card:var(--paper);--card2:var(--paper);--line:var(--rule);--text:var(--ink);--green:#2c7a4b}
-html,body{background:var(--bg);color:var(--ink);font:16.5px/1.62 Charter,"Bitstream Charter","Sitka Text",Cambria,"Noto Serif",Georgia,serif}
-.wrap{max-width:1100px}
-.hero{background:none;border-bottom:1px solid var(--ink)}
-.hero .wrap{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:48px;padding-top:64px;padding-bottom:44px;align-items:start}
-.eyebrow{font:600 12px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.24em;color:var(--accent)}
-.hero h1{font-size:58px;font-weight:400;letter-spacing:-.02em;line-height:1.02;margin:14px 0 22px}
-.hero p{color:#3b372f} .hero p:first-of-type::first-letter{font-size:3.1em;float:left;line-height:.9;padding:4px 8px 0 0;color:var(--accent)}
-.btn{border-radius:0;background:transparent;border:1px solid var(--ink);color:var(--ink);font:italic 15px Charter,"Bitstream Charter","Sitka Text",Cambria,"Noto Serif",Georgia,serif;padding:8px 18px}
-.btn:hover{background:var(--ink);color:var(--paper)} .btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.fig{margin:0} .fig svg{background:var(--paper);border:1px solid var(--rule)}
-figcaption{font-size:14px;color:var(--muted);margin-top:10px;line-height:1.45} figcaption b{color:var(--ink);font-weight:600}
-section{padding:44px 0 8px}
-h2{font-size:34px;font-weight:400;letter-spacing:-.01em;border-top:3px double var(--ink);padding-top:16px;margin-bottom:8px}
-.lead{color:var(--muted);font-style:italic}
-.chip{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--muted);font:italic 15px Charter,"Bitstream Charter","Sitka Text",Cambria,"Noto Serif",Georgia,serif;padding:2px 0;margin-right:18px}
-.chip.on{color:var(--ink);border-bottom-color:var(--accent);background:none}
-.search{border:0;border-bottom:1px solid var(--ink);border-radius:0;background:transparent;color:var(--ink);font:italic 15px Charter,"Bitstream Charter","Sitka Text",Cambria,"Noto Serif",Georgia,serif}
-.grid{grid-template-columns:1fr;gap:0;counter-reset:fig 1}
-.comp{flex-direction:row;gap:28px;background:none;border:0;border-top:1px solid var(--rule);border-radius:0;padding:22px 0;counter-increment:fig;overflow:visible}
-a.comp:hover{transform:none;box-shadow:none;background:linear-gradient(90deg,rgba(194,59,34,.05),transparent 60%)}
-a.comp:hover h3{color:var(--accent)}
-.comp .ill{width:260px;height:126px;flex:none;background:var(--paper);border:1px solid var(--rule)}
-.comp .body{padding:0;gap:4px}
-.comp h3{font-size:25px;font-weight:400;letter-spacing:-.01em}
-.comp p{color:#3b372f;font-size:15.5px}
-.meta{gap:0} .tag{border:0;padding:0;font-size:13.5px;font-style:italic;color:var(--muted)} .tag+.tag::before{content:"\00a0·\00a0"}
-.badge{top:22px;right:0;background:none;border:0;padding:0;font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.16em;text-transform:uppercase}
-.badge.ok{background:none;border:0;color:var(--green)} .badge.soon{background:none;border:0}
-.cat{font:italic 14px Charter,"Bitstream Charter","Sitka Text",Cambria,"Noto Serif",Georgia,serif;text-transform:none;letter-spacing:0;color:var(--accent)}
-footer{border-top:3px double var(--ink);font-style:italic}
-@media (max-width:760px){.comp{flex-direction:column}.comp .ill{width:100%}}
-</style>
-<style id="mobile-fix">
-@media (max-width:900px){.hero .wrap{grid-template-columns:1fr;gap:24px;padding-top:36px;padding-bottom:32px}.hero h1{font-size:clamp(38px,11vw,58px)}}
-@media (max-width:760px){.comp{flex-direction:column;gap:14px}.comp .ill{width:100%}.comp .badge{position:static;align-self:flex-start;order:2;margin-bottom:-6px}.filters,.toolbar{flex-wrap:wrap;gap:10px}}
-</style>
-<style id="plain">
-:root{--bg:#fff;--paper:#fff;--card:#fff;--card2:#fafafa;--line:#d9d9d9;--rule:#d9d9d9;--ink:#161616;--text:#161616;--muted:#5c5c5c;--accent:#1d4f91}
-html,body{background:#fff;color:var(--ink);font:17px/1.55 Charter,"Bitstream Charter","Sitka Text",Cambria,"Noto Serif",Georgia,serif}
-.wrap{max-width:50rem}
-.hero{border-bottom:0}
-.hero .wrap{display:block;padding-top:2.4rem;padding-bottom:.5rem}
-.eyebrow,.hero .fig,.hero .cta,.comp .ill,.badge.ok,.comp .meta{display:none!important}
-.hero h1{font-size:1.9rem;font-weight:normal;letter-spacing:0;line-height:1.2;margin:0 0 .8rem}
-.hero p{color:var(--ink);max-width:none} .hero p:first-of-type::first-letter{font-size:inherit;float:none;padding:0;color:inherit}
-section{padding:1rem 0 0}
-h2{font-size:1.25rem;font-weight:bold;border-top:0;border-bottom:1px solid var(--rule);padding:0 0 .25rem;margin:1.6rem 0 .6rem}
-.lead{font-style:normal;color:var(--muted);font-size:.95rem}
-.chip{font:16px Charter,"Bitstream Charter","Sitka Text",Cambria,"Noto Serif",Georgia,serif;font-style:normal;color:var(--accent);text-decoration:underline;text-underline-offset:2px;margin-right:1rem;border:0}
-.chip.on{color:var(--ink);text-decoration:none;font-weight:bold;border:0}
-.search{font:15px Charter,"Bitstream Charter","Sitka Text",Cambria,"Noto Serif",Georgia,serif;font-style:normal;border:1px solid #9a9a9a;padding:4px 8px}
-.grid{counter-reset:none}
-.comp{display:block;padding:.55rem 0;border-top:0;gap:0}
-a.comp:hover{background:none} a.comp:hover h3{color:var(--accent)}
-.comp .body{display:block}
-.comp .cat{display:none}
-.comp h3{display:inline;font-size:1rem;font-weight:normal;color:var(--accent);text-decoration:underline;text-underline-offset:2px}
-.comp p{display:inline;color:var(--ink);font-size:1rem} .comp p::before{content:" — "}
-div.comp h3{color:var(--ink);text-decoration:none}
-.badge.soon{position:static;display:inline;font:italic 15px Charter,"Bitstream Charter","Sitka Text",Cambria,"Noto Serif",Georgia,serif;letter-spacing:0;text-transform:none;color:var(--muted)} .badge.soon::before{content:"("} .badge.soon::after{content:")"}
-footer{border-top:1px solid var(--rule);font-style:normal;color:var(--muted);font-size:.85rem}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Charter,"Bitstream Charter","Sitka Text",Cambria,"Noto Serif",Georgia,serif}
+a{color:var(--link);text-underline-offset:2px;text-decoration-thickness:1px}
+.wrap{max-width:68rem;margin:0 auto;padding:0 1.5rem}
+header.top{border-bottom:1px solid var(--rule)}
+header.top .wrap{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;padding-top:1rem;padding-bottom:1rem;flex-wrap:wrap}
+.brand{font-weight:bold;color:var(--ink);text-decoration:none;font-size:1.05rem}
+header nav a{margin-left:1.3rem;font-size:.95rem;color:var(--ink);text-decoration:none}
+header nav a:hover{color:var(--link);text-decoration:underline}
+.intro{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:3rem;align-items:center;padding:3.2rem 0 2.6rem}
+h1{font-size:2.5rem;font-weight:normal;line-height:1.15;margin:0 0 1.1rem;letter-spacing:-.01em}
+.intro p{margin:.75rem 0;color:#262626}
+.intro .start{margin-top:1.4rem;font-size:.98rem}
+.intro .start a{margin-right:1.4rem}
+.meshfig canvas{display:block;width:100%}
+.meshctl{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin-top:.6rem;font-size:.93rem;color:var(--muted)}
+.meshctl button{font:inherit;font-size:.92rem;background:#fff;border:1px solid #b5b5b5;color:var(--ink);padding:.15rem .7rem;cursor:pointer}
+.meshctl button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.meshnote{font-size:.92rem;color:var(--muted);margin-top:.5rem;min-height:2.8em}
+section{padding:1.2rem 0 1.6rem}
+h2{font-size:1.45rem;margin:0 0 .3rem}
+.sub{color:var(--muted);margin:0 0 1.4rem;max-width:44rem}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2rem 1.6rem}
+.card{display:flex;flex-direction:column}
+.card .thumb{display:block;background:var(--panel);border:1px solid var(--rule);margin-bottom:.75rem}
+.card .thumb canvas{display:block;width:100%}
+.card a.thumb:hover{border-color:#bdbdbd}
+.card h3{font-size:1.08rem;margin:0 0 .25rem;line-height:1.3}
+.card h3 a{color:var(--ink);text-decoration:none}
+.card h3 a:hover{color:var(--link);text-decoration:underline}
+.card p{margin:0 0 .45rem;font-size:.95rem;color:#333;line-height:1.5}
+.card .links{font-size:.9rem;margin-top:auto}
+.card .links a{margin-right:1.1rem}
+.about{border-top:1px solid var(--rule);margin-top:1.2rem;padding-top:2rem;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2.5rem}
+.about h2{font-size:1.2rem}
+.about p{margin:.5rem 0;font-size:.97rem;color:#262626}
+footer{border-top:1px solid var(--rule);margin-top:2rem;padding:1.2rem 0 2rem;font-size:.88rem;color:var(--muted)}
+@media (max-width:980px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:820px){.intro{grid-template-columns:1fr;gap:1.6rem;padding-top:2rem}h1{font-size:2rem}.about{grid-template-columns:1fr;gap:1rem}}
+@media (max-width:560px){body{font-size:16px}.wrap{padding:0 1.1rem}.grid{grid-template-columns:1fr}header nav a{margin-left:0;margin-right:1.1rem}h1{font-size:1.75rem}}
 </style>
 </head>
 <body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html">Programmable Photonics</a>
+  <nav><a href="#blocks">Building blocks</a><a href="#circuits">Circuits</a><a href="#about">About</a></nav>
+</div></header>
 
-<div class="hero">
-  <div class="wrap">
-    <div>
-      <div class="eyebrow">Interactive lab</div>
-      <h1>Programmable photonics</h1>
-      <p>Programmable photonics covers any photonic integrated circuit whose behaviour can be changed after fabrication, by electrically tuning phase shifters, couplers or resonators. The same chip can then be reconfigured, re-calibrated or corrected for fabrication errors.</p>
-      <p>Programmable circuits range from single tunable devices, such as switches, tunable filters and delay lines, to application-specific circuits, such as matrix multipliers, beamformers and switching fabrics. At the most flexible end are general-purpose waveguide meshes, which can be programmed to perform many different functions.</p>
-      <p>This site explains these devices and circuits with interactive simulations. Each component has a step-by-step guide that introduces one effect at a time, followed by a complete simulator with a 3D view, live plots and an emulated layout.</p>
-      <div class="cta">
-        <a class="btn primary" href="#catalogue">Browse components ↓</a>
-      </div>
+<main class="wrap">
+<div class="intro">
+  <div>
+    <h1>Programmable Photonics Interactive Lab</h1>
+    <p>A programmable photonic circuit can be reconfigured after fabrication: heaters and other tuning elements change how light is split, delayed and recombined, so the same chip can act as a filter, a switch or a matrix multiplier.</p>
+    <p>This lab builds those circuits up from their parts. Each component has a short guide that adds one effect at a time, with small simulations you can change as you read, and a complete simulator with a 3D view, plots and an emulated GDS layout.</p>
+    <p class="start"><a href="components/mzi-guide.html">Start with the MZI</a><a href="#blocks">Browse all components</a></p>
+  </div>
+  <div class="meshfig">
+    <canvas id="mesh" height="330"></canvas>
+    <div class="meshctl">Program the mesh as:
+      <button id="m-ring" type="button" class="on">ring resonator</button>
+      <button id="m-delay" type="button">delay line</button>
+      <button id="m-split" type="button">1×3 splitter</button>
     </div>
-    <figure class="fig"><svg id="mesh" viewBox="0 0 560 360" aria-label="Hexagonal waveguide mesh"></svg></figure>
+    <p class="meshnote" id="meshnote"></p>
   </div>
 </div>
 
-<div class="wrap">
-  <section id="catalogue">
-    <h2>Component catalogue</h2>
-    <p class="lead">Each entry opens its step-by-step guide; the complete simulator is linked at the end of every guide.</p>
-    <div class="filters" id="filters">
-      <input class="search" id="search" type="search" placeholder="Search components…">
-    </div>
-    <div class="grid" id="grid"></div>
-    <div class="empty" id="empty" hidden>No components match this filter.</div>
-  </section>
+<section id="blocks">
+  <h2>Building blocks</h2>
+  <p class="sub">The devices every programmable circuit is made of. Each guide takes about ten minutes.</p>
+  <div class="grid" id="g-blocks"></div>
+</section>
 
-  <footer>Programmable Photonics · interactive lab. All simulations run locally in the browser; no internet connection is needed.</footer>
+<section id="circuits">
+  <h2>Programmable circuits</h2>
+  <p class="sub">What happens when the building blocks are connected: meshes that implement matrices, switch fabrics, weighted sums and recirculating processors.</p>
+  <div class="grid" id="g-circuits"></div>
+</section>
+
+<div class="about" id="about">
+  <div>
+    <h2>About</h2>
+    <p>The lab is written and maintained by <a href="https://joserausell.github.io/">José Roberto Rausell-Campo</a>, a researcher in programmable photonics at the Photonics Research Labs, Universitat Politècnica de València. It is meant for students and for anyone who wants an intuition for how these circuits behave before opening a full simulator.</p>
+  </div>
+  <div>
+    <h2>How it works</h2>
+    <p>Every curve is computed in your browser from analytical or semi-analytical models: transfer and scattering matrices, coupled-mode theory and modal propagation. Nothing is sent to a server and the pages work offline. The models and their assumptions are stated at the end of each guide.</p>
+    <p><a href="https://github.com/JoseRausell/Programmable-Photonics">Source code on GitHub</a></p>
+  </div>
 </div>
+</main>
 
+<footer><div class="wrap">Programmable Photonics Interactive Lab, José Roberto Rausell-Campo. Last updated December 2026.</div></footer>
+
+<script src="components/guide.js"></script>
 <script>
-"use strict";
-/* ======================================================================
-   COMPONENT REGISTRY — to add a component, append an entry here.
-   status: 'available' (needs href) | 'soon'
-   icon:   key of an illustration in ICONS below
-   ====================================================================== */
-const COMPONENTS = [
-  { id: 'ps',   name: 'Thermo-optic phase shifter', category: 'Building blocks', status: 'available',
-    href: 'components/ps-guide.html', icon: 'ps', tags: ['heater', 'Pπ', 'thermal crosstalk', 'τ'],
-    summary: 'Where Pπ comes from: 2D heat conduction in the cross-section, heater–core distance, isolation trenches, thermal crosstalk and time response.' },
-  { id: 'dc',   name: 'Directional coupler', category: 'Building blocks', status: 'available',
-    href: 'components/dc-guide.html', icon: 'dc', tags: ['coupled modes', 'gap', 'wavelength'],
-    summary: 'Coupled-mode theory: power exchange versus gap, length and wavelength, asymmetry, fabrication tolerance and link to the MZI imbalance.' },
-  { id: 'mmi',  name: 'MMI coupler', category: 'Building blocks', status: 'available',
-    href: 'components/mmi-guide.html', icon: 'mmi', tags: ['self-imaging', '1×2 · 2×2', 'imbalance'],
-    summary: 'Self-imaging in 1×2 and 2×2 MMIs by modal propagation analysis: field map, imaging lengths, imbalance, phase and equivalent MZI error.' },
-  { id: 'xing', name: 'Waveguide crossing', category: 'Building blocks', status: 'available',
-    href: 'components/xing-guide.html', icon: 'xing', tags: ['diffraction', 'tapered crossing', 'crosstalk', 'cascade'],
-    summary: 'Two waveguides crossing at 90°: diffraction in the intersection, tapered MMI-like crossings with an optimum centre width, insertion loss, crosstalk and cascades of N crossings.' },
-  { id: 'mzi',  name: 'MZI · tunable basic unit (TBU)', category: 'Building blocks', status: 'available',
-    href: 'components/mzi-guide.html', icon: 'tbu', tags: ['tunable coupler', 'dual drive', 'internal + external', 'Iπ · Vπ · Pπ'],
-    summary: 'The Mach–Zehnder interferometer as the tunable basic unit: one internal phase shifter, dual drive (two internal) or internal + external. Transfer matrix as a product of blocks, MMI imbalance and thermo-optic tuning.' },
-  { id: 'ring', name: 'Ring & racetrack (all-pass)', category: 'Building blocks', status: 'available',
-    href: 'components/ring-guide.html', icon: 'ring', tags: ['FSR', 'Q factor', 'backscattering'],
-    summary: 'Single-bus ring and racetrack: coupling regimes, Q factor, resonance splitting from backscattering, and thermal tuning.' },
-  { id: 'adddrop', name: 'Add-drop ring & racetrack', category: 'Building blocks', status: 'available',
-    href: 'components/adddrop-guide.html', icon: 'adddrop', tags: ['drop port', 'filter', 'backscattering'],
-    summary: 'Double-bus ring and racetrack filter: through and drop responses, critical coupling, Q factor, backscattering (reflection and add port) and thermal tuning with a side-wall heater.' },
-  { id: 'pd',   name: 'Photodetectors', category: 'Building blocks', status: 'available',
-    href: 'components/pd-guide.html', icon: 'pd', tags: ['Ge PIN', 'balanced', 'coherent 90° hybrid', 'noise'],
-    summary: 'Three detectors in one page: Ge-on-Si PIN photodiode (responsivity, bandwidth, noise), balanced photodetector (CMRR, RIN cancellation, LO detection) and coherent receiver with a 90° hybrid (I/Q, constellations, impairments).' },
-  { id: 'ff',   name: 'Feed-forward mesh (Reck / Clements)', category: 'Programmable circuits', status: 'available',
-    href: 'components/ff-guide.html', icon: 'ff', tags: ['unitary', 'Reck · Clements', 'fidelity'],
-    summary: 'Triangular (Reck) and rectangular (Clements) MZI meshes for arbitrary N×N unitaries: theory, decomposition, programming, hand editing of each MZI and robustness to errors and loss.' },
-  { id: 'osw',  name: 'Optical circuit switches', category: 'Programmable circuits', status: 'available',
-    href: 'components/osw-guide.html', icon: 'osw', tags: ['crossbar', 'Beneš', 'Spanke–Beneš', 'Omega'],
-    summary: 'N×N switch fabrics of 2×2 MZI switches (N = 4 to 32): crossbar, Beneš, Spanke–Beneš and Omega architectures, routing algorithms, blocking, insertion loss and crosstalk.' },
-  { id: 'wb',   name: 'Microring weight bank', category: 'Programmable circuits', status: 'available',
-    href: 'components/wb-guide.html', icon: 'wb', tags: ['WDM', 'dot product', 'balanced detection'],
-    summary: 'Photonic dot product: inputs on WDM channels set by all-pass ring modulators, weights by add-drop rings, summation by balanced photodetection, inter-channel crosstalk and calibration.' },
-  { id: 'gpp',  name: 'General-purpose processor', category: 'Programmable circuits', status: 'available',
-    href: 'components/gpp-guide.html', icon: 'hex', tags: ['square · triangular · hexagonal', 'S-parameters', 'recirculation'],
-    summary: 'Recirculating waveguide meshes simulated with scattering parameters: choose the topology, the input and output ports and the state of every PUC, and see routes and synthesized ring resonators in power and wavelength.' }
-];
+(() => {
+const { PI, C, fig, heatmap, label, start } = G;
 
-/* ====================================================================== icons (inline SVG) */
-const WG = '#9a9286', LT = '#c23b22', HT = '#c8901a', AU = '#a8842f';
-const ICONS = {
-  ps: `<svg viewBox="0 0 240 110"><path d="M10 60 H230" stroke="${WG}" stroke-width="4" fill="none"/><path d="M10 60 H230" stroke="${LT}" stroke-width="3" class="flow" fill="none"/>
-       <rect x="70" y="44" width="100" height="9" rx="3" fill="${HT}"/><rect x="58" y="30" width="20" height="16" rx="2" fill="${AU}"/><rect x="162" y="30" width="20" height="16" rx="2" fill="${AU}"/>
-       <text x="120" y="92" fill="#6f685c" font-size="12" text-anchor="middle" font-family="system-ui">Δφ = π·P / Pπ</text></svg>`,
-  dc: `<svg viewBox="0 0 240 110"><g fill="none" stroke-width="4" stroke-linecap="round">
-       <path d="M10 25 C60 25 70 50 95 50 H145 C170 50 180 25 230 25" stroke="${WG}"/><path d="M10 85 C60 85 70 60 95 60 H145 C170 60 180 85 230 85" stroke="${WG}"/>
-       <path d="M10 25 C60 25 70 50 95 50 H145" stroke="${LT}" stroke-width="3" class="flow"/><path d="M120 60 H145 C170 60 180 85 230 85" stroke="${LT}" stroke-width="3" class="flow"/></g></svg>`,
-  mmi: `<svg viewBox="0 0 240 110" class="mmisvg"></svg>`,
-  mzi: `<svg viewBox="0 0 240 110"><g fill="none" stroke-width="4" stroke-linecap="round">
-       <path d="M8 45 H40 M8 65 H40 M200 45 H232 M200 65 H232" stroke="${WG}"/>
-       <path d="M60 50 C75 50 78 22 95 22 H145 C162 22 165 50 180 50 M60 60 C75 60 78 88 95 88 H145 C162 88 165 60 180 60" stroke="${WG}"/>
-       <path d="M8 45 H40" stroke="${LT}" stroke-width="3" class="flow"/><path d="M60 50 C75 50 78 22 95 22 H145 C162 22 165 50 180 50 M60 60 C75 60 78 88 95 88 H145 C162 88 165 60 180 60" stroke="${LT}" stroke-width="3" class="flow" opacity=".8"/><path d="M200 65 H232" stroke="${LT}" stroke-width="3" class="flow"/></g>
-       <rect x="40" y="38" width="22" height="34" rx="2" fill="#efe9dd" stroke="${WG}"/><rect x="178" y="38" width="22" height="34" rx="2" fill="#efe9dd" stroke="${WG}"/>
-       <rect x="98" y="11" width="44" height="7" rx="2" fill="${HT}"/></svg>`,
-  ring: `<svg viewBox="0 0 240 110"><g fill="none" stroke-width="4"><circle cx="120" cy="46" r="32" stroke="${WG}"/><path d="M10 88 H230" stroke="${WG}"/>
-       <circle cx="120" cy="46" r="32" stroke="${LT}" stroke-width="3" class="flow"/><path d="M10 88 H230" stroke="${LT}" stroke-width="3" class="flow"/></g>
-       <path d="M92.29 30 A32 32 0 0 1 147.71 30" stroke="${HT}" stroke-width="6" stroke-linecap="round" fill="none" opacity=".95"/></svg>`,
-  adddrop: `<svg viewBox="0 0 240 110"><g fill="none" stroke-width="4"><circle cx="120" cy="55" r="30" stroke="${WG}"/><path d="M10 96 H230 M10 14 H230" stroke="${WG}"/>
-       <circle cx="120" cy="55" r="30" stroke="${LT}" stroke-width="3" class="flow"/><path d="M10 96 H230" stroke="${LT}" stroke-width="3" class="flow"/><path d="M120 14 H10" stroke="${LT}" stroke-width="3" class="flow"/></g>
-       <path d="M102.79 30.42 A30 30 0 0 0 102.79 79.58" stroke="${HT}" stroke-width="6" stroke-linecap="round" fill="none" opacity=".95"/>
-       <text x="18" y="34" fill="#6f685c" font-size="11" font-family="system-ui">drop</text><text x="196" y="88" fill="#6f685c" font-size="11" font-family="system-ui">thru</text></svg>`,
-  tbu: `<svg viewBox="0 0 240 110"><g fill="none" stroke-width="4" stroke-linecap="round">
-       <path d="M8 45 H40 M8 65 H40 M200 45 H232 M200 65 H232" stroke="${WG}"/>
-       <path d="M60 50 C75 50 78 26 95 26 H145 C162 26 165 50 180 50 M60 60 C75 60 78 84 95 84 H145 C162 84 165 60 180 60" stroke="${WG}"/>
-       <path d="M8 45 H40 M60 50 C75 50 78 26 95 26 H145 C162 26 165 50 180 50 M200 45 H232" stroke="${LT}" stroke-width="3" class="flow"/></g>
-       <rect x="40" y="38" width="22" height="34" rx="2" fill="#efe9dd" stroke="${WG}"/><rect x="178" y="38" width="22" height="34" rx="2" fill="#efe9dd" stroke="${WG}"/>
-       <rect x="98" y="15" width="44" height="7" rx="2" fill="${HT}"/><rect x="98" y="88" width="44" height="7" rx="2" fill="${HT}"/></svg>`,
-  ff: `<svg viewBox="0 0 240 110" class="ffsvg"></svg>`,
-  xing: `<svg viewBox="0 0 240 110"><g fill="#e9e3d6" stroke="${WG}" stroke-width="1.5"><path d="M30 52 H90 L112 46 H128 L150 52 H210 V58 H150 L128 64 H112 L90 58 H30 Z"/><path d="M117 8 V30 L111 44 V66 L117 80 V102 H123 V80 L129 66 V44 L123 30 V8 Z"/></g>
-       <path d="M30 55 H210" stroke="${LT}" stroke-width="3" class="flow" fill="none"/><path d="M120 66 V102" stroke="${LT}" stroke-width="1.5" opacity=".35" fill="none"/></svg>`,
-  pd: `<svg viewBox="0 0 240 110"><defs><linearGradient id="gge" x1="0" x2="1"><stop offset="0" stop-color="#ff7a9a"/><stop offset="1" stop-color="#b9a9b9"/></linearGradient></defs>
-       <path d="M10 58 H92" stroke="${WG}" stroke-width="4" fill="none"/><path d="M10 58 H92" stroke="${LT}" stroke-width="3" class="flow" fill="none"/>
-       <path d="M92 52 L104 46 H104 V70 L92 64 Z" fill="#cfc6b5"/><rect x="104" y="44" width="72" height="28" rx="3" fill="url(#gge)"/>
-       <rect x="104" y="30" width="72" height="8" rx="2" fill="${AU}"/><rect x="104" y="78" width="72" height="8" rx="2" fill="${AU}"/><rect x="134" y="54" width="44" height="8" rx="2" fill="${AU}" opacity=".9"/>
-       <rect x="190" y="26" width="34" height="16" rx="2" fill="${AU}"/><rect x="190" y="50" width="34" height="16" rx="2" fill="${AU}"/><rect x="190" y="74" width="34" height="16" rx="2" fill="${AU}"/>
-       <path d="M176 34 H190 M178 58 H190 M176 82 H190" stroke="${AU}" stroke-width="3"/><text x="140" y="104" fill="#6f685c" font-size="11" text-anchor="middle" font-family="system-ui">Ge</text></svg>`,
-  bpd: `<svg viewBox="0 0 240 110"><g fill="none" stroke-width="4" stroke-linecap="round">
-       <path d="M8 30 C40 30 45 50 70 50 H95 C120 50 125 24 150 24 H160 M8 80 C40 80 45 60 70 60 H95 C120 60 125 86 150 86 H160" stroke="${WG}"/>
-       <path d="M8 30 C40 30 45 50 70 50 H95 C120 50 125 24 150 24 H160 M8 80 C40 80 45 60 70 60 H95 C120 60 125 86 150 86 H160" stroke="${LT}" stroke-width="3" class="flow"/></g>
-       <rect x="160" y="14" width="26" height="20" rx="3" fill="#d9c4cc"/><rect x="160" y="76" width="26" height="20" rx="3" fill="#d9c4cc"/>
-       <path d="M186 24 H200 V86 H186 M200 55 H226" stroke="${AU}" stroke-width="3" fill="none"/><circle cx="200" cy="55" r="9" fill="#fbf9f4" stroke="${AU}" stroke-width="2"/>
-       <text x="200" y="59.5" fill="#ffcc66" font-size="13" text-anchor="middle" font-family="system-ui">−</text><text x="12" y="20" fill="#6f685c" font-size="10.5" font-family="system-ui">signal</text><text x="12" y="100" fill="#6f685c" font-size="10.5" font-family="system-ui">LO</text></svg>`,
-  coh: `<svg viewBox="0 0 240 110"><g fill="none" stroke-width="3.5" stroke-linecap="round">
-       <path d="M8 32 C35 32 40 46 62 46 M8 78 C35 78 40 64 62 64" stroke="${LT}" class="flow"/>
-       <path d="M128 40 C150 40 152 16 172 16 M128 50 C150 50 152 40 172 40 M128 60 C150 60 152 70 172 70 M128 70 C150 70 152 94 172 94" stroke="${LT}" class="flow" opacity=".85"/></g>
-       <rect x="62" y="34" width="66" height="42" rx="4" fill="#f3e3e3" stroke="#ff7a9a" stroke-opacity=".5"/><text x="95" y="59" fill="#1f1d1a" font-size="12" text-anchor="middle" font-family="system-ui">90°</text>
-       <g fill="#d9c4cc"><rect x="172" y="9" width="18" height="14" rx="2"/><rect x="172" y="33" width="18" height="14" rx="2"/><rect x="172" y="63" width="18" height="14" rx="2"/><rect x="172" y="87" width="18" height="14" rx="2"/></g>
-       <path d="M190 16 H200 V40 H190 M200 28 H214 M190 70 H200 V94 H190 M200 82 H214" stroke="${AU}" stroke-width="2.5" fill="none"/>
-       <text x="226" y="32" fill="#4aa8ff" font-size="12" text-anchor="middle" font-family="system-ui">I</text><text x="226" y="86" fill="#ff9548" font-size="12" text-anchor="middle" font-family="system-ui">Q</text></svg>`,
-  osw: `<svg viewBox="0 0 240 110"><g fill="none" stroke-width="3" stroke-linecap="round" stroke="${WG}">
-       <path d="M8 20 H40 M8 43 H40 M8 66 H40 M8 89 H40"/><path d="M68 20 H96 M68 43 C82 43 82 66 96 66 M68 66 C82 66 82 43 96 43 M68 89 H96"/>
-       <path d="M124 20 C138 20 138 43 152 43 M124 43 C138 43 138 20 152 20 M124 66 H152 M124 89 H152"/><path d="M180 20 H232 M180 43 H232 M180 66 H232 M180 89 H232"/></g>
-       <g fill="none" stroke="${LT}" stroke-width="3" class="flow"><path d="M8 66 H40 L68 66 C82 66 82 43 96 43 H124 C138 43 138 20 152 20 H232"/></g>
-       <g fill="#efe9dd" stroke="${WG}"><rect x="40" y="12" width="28" height="39" rx="4"/><rect x="40" y="58" width="28" height="39" rx="4"/><rect x="96" y="12" width="28" height="39" rx="4"/><rect x="96" y="58" width="28" height="39" rx="4"/><rect x="152" y="12" width="28" height="39" rx="4"/><rect x="152" y="58" width="28" height="39" rx="4"/></g>
-       <g fill="${HT}"><rect x="47" y="64" width="14" height="4" rx="1.5"/><rect x="103" y="18" width="14" height="4" rx="1.5"/><rect x="159" y="64" width="14" height="4" rx="1.5"/></g></svg>`,
-  wb: `<svg viewBox="0 0 240 110"><g fill="none" stroke-width="3.5"><path d="M8 84 H200" stroke="${LT}" class="flow"/><path d="M196 30 H40" stroke="${LT}" class="flow" opacity=".8"/>
-       <circle cx="70" cy="57" r="17" stroke="#4fd1ff"/><circle cx="114" cy="57" r="17" stroke="#a46bff"/><circle cx="158" cy="57" r="17" stroke="#ff6b9a"/></g>
-       <rect x="200" y="74" width="20" height="20" rx="3" fill="#d9c4cc"/><rect x="196" y="20" width="20" height="20" rx="3" fill="#d9c4cc"/>
-       <path d="M216 30 H228 V84 H220" stroke="${AU}" stroke-width="2.5" fill="none"/><circle cx="228" cy="57" r="7" fill="#fbf9f4" stroke="${AU}" stroke-width="2"/><text x="228" y="61" fill="#ffcc66" font-size="11" text-anchor="middle" font-family="system-ui">−</text>
-       <g font-size="10.5" font-family="system-ui" text-anchor="middle"><text x="70" y="106" fill="#4fd1ff">w₁</text><text x="114" y="106" fill="#a46bff">w₂</text><text x="158" y="106" fill="#ff6b9a">w₃</text></g></svg>`,
-  hex: `<svg viewBox="0 0 240 110" class="hexsvg"></svg>`
+/* ----- catalogue ----- */
+const ITEMS = [
+  ['blocks', 'ps', 'Thermo-optic phase shifter', 'How much power a heater needs for a π shift, where the heat goes, and how much leaks to the neighbours.'],
+  ['blocks', 'dc', 'Directional coupler', 'Two waveguides side by side: power exchange, the effect of the gap, wavelength and asymmetry.'],
+  ['blocks', 'mmi', 'MMI coupler', 'Self-imaging in a wide waveguide, and how it makes 1×2 and 2×2 splitters.'],
+  ['blocks', 'xing', 'Waveguide crossing', 'Why light spreads where two waveguides intersect, and what dozens of crossings cost.'],
+  ['blocks', 'mzi', 'Mach–Zehnder interferometer', 'The tunable unit of most programmable circuits, built up from couplers, phase, heater and imperfections.'],
+  ['blocks', 'ring', 'Ring resonator', 'Resonances, coupling regimes, quality factor, split resonances and thermal tuning.'],
+  ['blocks', 'adddrop', 'Add-drop ring', 'A ring between two waveguides used as a tunable wavelength filter.'],
+  ['blocks', 'pd', 'Photodetectors', 'Germanium photodiodes, their speed and noise, and balanced and coherent receivers.'],
+  ['circuits', 'ff', 'Feed-forward meshes', 'Reck and Clements meshes of MZIs that implement any unitary matrix.'],
+  ['circuits', 'osw', 'Optical circuit switches', 'Crossbar, Beneš, Spanke–Beneš and Omega switch fabrics compared.'],
+  ['circuits', 'wb', 'Microring weight bank', 'A dot product with one ring per wavelength and a balanced detector.'],
+  ['circuits', 'gpp', 'General-purpose processor', 'Recirculating square, triangular and hexagonal meshes, solved with scattering matrices.']
+];
+for (const [grp, id, name, desc] of ITEMS) {
+  const el = document.createElement('div'); el.className = 'card';
+  el.innerHTML = `<a class="thumb" href="components/${id}-guide.html" aria-hidden="true" tabindex="-1"><canvas id="th-${id}" height="140"></canvas></a>
+    <h3><a href="components/${id}-guide.html">${name}</a></h3><p>${desc}</p>
+    <div class="links"><a href="components/${id}-guide.html">Guide</a><a href="components/${id}.html">Full simulator</a></div>`;
+  document.getElementById('g-' + grp).appendChild(el);
+}
+
+/* ----- drawing helpers ----- */
+const lightStroke = (ctx, pts, p, w = 5) => { ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+  ctx.strokeStyle = `rgba(208,48,42,${0.4 + 0.6 * Math.sqrt(p)})`; ctx.lineWidth = 1.5 + w * Math.sqrt(p) * 0.8; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke(); };
+const core = (ctx, pts, w = 6) => { ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.strokeStyle = C.si; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke(); };
+const curve = (ctx, f, x0, x1, X, Y, col, w = 1.8, n = 300) => { ctx.beginPath(); for (let i = 0; i <= n; i++) { const t = x0 + (x1 - x0) * i / n; i ? ctx.lineTo(X(t), Y(f(t))) : ctx.moveTo(X(t), Y(f(t))); } ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke(); };
+
+const TH = {
+  ps(f) { const { ctx, W, H } = f, nx = 120, ny = 50, d = new Float32Array(nx * ny), h = 3.6, hw = 2.1;
+    const T = (x, y) => Math.log((x * x + (y + h) ** 2) / (x * x + (y - h) ** 2 + 0.04)), Tm = T(0, h - 0.25);
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const x = -9 + 18 * (i + 0.5) / nx, y = 6 * (1 - (j + 0.5) / ny); d[j * nx + i] = Math.max(0, T(x, y)) / Tm; }
+    heatmap(ctx, d, nx, ny, 0, 0, W, H - 14); ctx.fillStyle = '#e4e4e4'; ctx.fillRect(0, H - 14, W, 14);
+    const X = x => (x + 9) / 18 * W, Y = y => (6 - y) / 6 * (H - 14);
+    ctx.fillStyle = '#444'; ctx.fillRect(X(-0.3), Y(hw + 0.12), X(0.3) - X(-0.3), 5); ctx.fillStyle = C.heat; ctx.fillRect(X(-1), Y(h + 0.1), X(1) - X(-1), 5); },
+  dc(f) { const { ctx, W, H } = f, k = 0.13, yT = H * 0.3, yB = H * 0.7, yc = H / 2, g = 7, xa = W * 0.3, xb = W * 0.7, L = PI / (2 * k) * 1.5;
+    const path = w => { const far = w ? yB : yT, near = w ? yc + g / 2 : yc - g / 2, p = [];
+      for (let i = 0; i <= 20; i++) { const t = i / 20; p.push([W * 0.06 + (xa - W * 0.06) * t, far + (near - far) * G.smooth(t)]); }
+      for (let x = xa; x <= xb; x += 3) p.push([x, near]);
+      for (let i = 0; i <= 20; i++) { const t = i / 20; p.push([xb + (W * 0.94 - xb) * t, near + (far - near) * G.smooth(t)]); } return p; };
+    for (const w of [0, 1]) core(ctx, path(w));
+    for (const w of [0, 1]) { const p = path(w); for (let i = 1; i < p.length; i++) { const z = Math.max(0, Math.min(1, (p[i][0] - xa) / (xb - xa))) * L, pc = Math.sin(k * z) ** 2, pw = w ? pc : 1 - pc;
+      if (pw > 0.03) lightStroke(ctx, [p[i - 1], [p[i][0] + 0.8, p[i][1]]], pw, 4); } } },
+  mmi(f) { const { ctx, W, H } = f, We = 6, n = 2.85, lam = 1.55, Lp = 4 * n * We * We / (3 * lam), M = 24, NX = 60, NZ = 160, w0 = 0.9;
+    const xs = Array.from({ length: NX }, (_, i) => We * (i + 0.5) / NX), g = xs.map(x => Math.exp(-(((x - We / 2) / w0) ** 2)));
+    const cs = Array.from({ length: M }, (_, m) => xs.reduce((a, x, i) => a + Math.sin((m + 1) * PI * x / We) * g[i], 0));
+    const d = new Float32Array(NX * NZ); let mx = 0;
+    for (let k = 0; k < NZ; k++) { const z = 3 * Lp / 4 * (k + 0.5) / NZ; for (let i = 0; i < NX; i++) { let re = 0, im = 0; for (let m = 0; m < M; m++) { const ph = (m + 1) ** 2 * PI * z / (3 * Lp), p = Math.sin((m + 1) * PI * xs[i] / We) * cs[m]; re += p * Math.cos(ph); im += p * Math.sin(ph); } const v = re * re + im * im; d[i * NZ + k] = v; if (v > mx) mx = v; } }
+    for (let k = 0; k < d.length; k++) d[k] = Math.sqrt(d[k] / mx);
+    const x0 = W * 0.12, x1 = W * 0.88, y0 = H * 0.14, y1 = H * 0.86;
+    core(ctx, [[0, H / 2], [x0, H / 2]]); lightStroke(ctx, [[0, H / 2], [x0, H / 2]], 1, 3);
+    for (const yy of [y0 + (y1 - y0) / 4, y0 + 3 * (y1 - y0) / 4]) { const xc = x0 + (x1 - x0) / 2; core(ctx, [[xc, yy], [W, yy]]); lightStroke(ctx, [[xc, yy], [W, yy]], 0.5, 3); }
+    heatmap(ctx, d, NZ, NX, x0, y0, (x1 - x0) / 2, y1 - y0); ctx.strokeStyle = '#999'; ctx.lineWidth = 1; ctx.strokeRect(x0, y0, (x1 - x0) / 2, y1 - y0); },
+  xing(f) { const { ctx, W, H } = f, cx0 = W / 2, cy = H / 2, s = Math.min(W, H) * 0.42;
+    core(ctx, [[cx0 - s * 1.7, cy], [cx0 + s * 1.7, cy]], 7); core(ctx, [[cx0, cy - s], [cx0, cy + s]], 7);
+    ctx.fillStyle = C.si; ctx.beginPath(); ctx.ellipse(cx0, cy, 16, 16, 0, 0, 2 * PI); ctx.fill();
+    lightStroke(ctx, [[cx0 - s * 1.7, cy], [cx0 - 10, cy]], 1, 4); lightStroke(ctx, [[cx0 + 10, cy], [cx0 + s * 1.7, cy]], 0.85, 4);
+    ctx.fillStyle = 'rgba(208,48,42,0.18)'; ctx.beginPath(); ctx.moveTo(cx0 - 10, cy - 3); ctx.lineTo(cx0 + 10, cy - 9); ctx.lineTo(cx0 + 10, cy + 9); ctx.lineTo(cx0 - 10, cy + 3); ctx.fill();
+    lightStroke(ctx, [[cx0, cy - 12], [cx0, cy - s]], 0.04, 4); lightStroke(ctx, [[cx0, cy + 12], [cx0, cy + s]], 0.04, 4); },
+  mzi(f) { const { ctx, W, H } = f, x0 = W * 0.05, x1 = W * 0.95, yT = H * 0.3, yB = H * 0.72, yc = (yT + yB) / 2, gp = 7;
+    const r = G.mzi({ dphi: 0.62 * PI });
+    const seg = (xa, xb, ya, yb) => { const p = []; for (let i = 0; i <= 18; i++) { const t = i / 18; p.push([xa + (xb - xa) * t, ya + (yb - ya) * G.smooth(t)]); } return p; };
+    const cA = [W * 0.2, W * 0.32], cB = [W * 0.68, W * 0.8];
+    const lane = w => { const far = w ? yB : yT, near = w ? yc + gp / 2 : yc - gp / 2;
+      return [seg(x0, cA[0], far, near), [[cA[0], near], [cA[1], near]], seg(cA[1], cA[1] + W * 0.08, near, far), [[cA[1] + W * 0.08, far], [cB[0] - W * 0.08, far]], seg(cB[0] - W * 0.08, cB[0], far, near), [[cB[0], near], [cB[1], near]], seg(cB[1], x1, near, far)]; };
+    for (const w of [0, 1]) core(ctx, lane(w).flat());
+    for (const w of [0, 1]) { const L = lane(w); const pw = [w ? 0 : 1, w ? 0 : 1, w ? r.armBot : r.armTop, w ? r.armBot : r.armTop, w ? r.armBot : r.armTop, w ? r.cross : r.bar, w ? r.cross : r.bar];
+      L.forEach((s, i) => { if (pw[i] > 0.02) lightStroke(ctx, s, pw[i], 4); }); }
+    ctx.fillStyle = C.heat; ctx.fillRect(cA[1] + W * 0.11, yT - 11, cB[0] - cA[1] - W * 0.22, 5); },
+  ring(f) { const { ctx, W, H } = f, X = x => W * 0.05 + x * W * 0.9, Y = y => H * 0.12 + (1 - y) * H * 0.76;
+    const a = 0.995, r = 0.99, T = x => { const c = Math.cos(2 * PI * 3.2 * x); return (a * a - 2 * a * r * c + r * r) / (1 - 2 * a * r * c + a * a * r * r); };
+    ctx.strokeStyle = C.rule; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(1), Y(0)); ctx.stroke();
+    curve(ctx, T, 0.02, 0.98, X, Y, C.ink, 1.8, 900); },
+  adddrop(f) { const { ctx, W, H } = f, X = x => W * 0.05 + x * W * 0.9, Y = y => H * 0.12 + (1 - y) * H * 0.76, A = 0.996, r = 0.97;
+    const q = x => { const c = Math.cos(2 * PI * 2.2 * x), D = 1 - 2 * r * r * A * c + (r * r * A) ** 2; return [(r * r * A * A - 2 * r * r * A * c + r * r) / D, (1 - r * r) ** 2 * A / D]; };
+    curve(ctx, x => q(x)[0], 0.02, 0.98, X, Y, C.ink, 1.8, 900); curve(ctx, x => q(x)[1], 0.02, 0.98, X, Y, C.light, 1.8, 900); },
+  pd(f) { const { ctx, W, H } = f, cx0 = W / 2, cy = H / 2, s = H * 0.3; let sd = 11; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+    const gs = () => Math.sqrt(-2 * Math.log(rnd() + 1e-9)) * Math.cos(2 * PI * rnd());
+    ctx.strokeStyle = C.rule; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx0 - H * 0.6, cy); ctx.lineTo(cx0 + H * 0.6, cy); ctx.moveTo(cx0, cy - H * 0.45); ctx.lineTo(cx0, cy + H * 0.45); ctx.stroke();
+    ctx.fillStyle = 'rgba(208,48,42,0.5)';
+    for (let k = 0; k < 4; k++) { const t = PI / 4 + k * PI / 2, e = 0.12; for (let i = 0; i < 45; i++) { const x = Math.cos(t) + 0.08 * gs(), y = Math.sin(t + e) + 0.08 * gs(); ctx.beginPath(); ctx.arc(cx0 + x * s, cy - y * s, 1.8, 0, 2 * PI); ctx.fill(); } } },
+  ff(f) { const { ctx, W, H } = f, N = 6, x0 = W * 0.08, x1 = W * 0.92, y0 = H * 0.16, y1 = H * 0.84, dy = (y1 - y0) / (N - 1), cw = (x1 - x0) / (N + 0.4), bw = Math.min(cw * 0.55, 26);
+    ctx.strokeStyle = C.si; ctx.lineWidth = 3; for (let k = 0; k < N; k++) { ctx.beginPath(); ctx.moveTo(x0, y0 + k * dy); ctx.lineTo(x1, y0 + k * dy); ctx.stroke(); }
+    lightStroke(ctx, [[x0, y0 + 2 * dy], [x0 + cw * 0.7, y0 + 2 * dy], [x0 + cw * 1.0, y0 + 3 * dy], [x0 + cw * 2.6, y0 + 3 * dy], [x0 + cw * 3.0, y0 + 4 * dy], [x1, y0 + 4 * dy]], 0.8, 3);
+    for (let c = 0; c < N; c++) for (let p = c % 2; p <= N - 2; p += 2) { const x = x0 + (c + 0.7) * cw - bw / 2, y = y0 + p * dy - 4;
+      ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.strokeStyle = C.ink; ctx.lineWidth = 1; ctx.fillRect(x, y, bw, dy + 8); ctx.strokeRect(x, y, bw, dy + 8); ctx.fillStyle = C.heat; ctx.fillRect(x + bw * 0.2, y + 3, bw * 0.6, 2.5); } },
+  osw(f) { const { ctx, W, H } = f, N = 8, S = 5, x0 = W * 0.06, x1 = W * 0.94, y0 = H * 0.12, y1 = H * 0.88, dy = (y1 - y0) / (N - 1), sx = (x1 - x0) / S, bw = Math.min(sx * 0.32, 22);
+    const perm = [[0, 4, 1, 5, 2, 6, 3, 7], [0, 2, 1, 3, 4, 6, 5, 7], [0, 2, 1, 3, 4, 6, 5, 7], [0, 4, 1, 5, 2, 6, 3, 7]];
+    const yOf = k => y0 + k * dy;
+    ctx.strokeStyle = C.si; ctx.lineWidth = 2;
+    for (let s = 0; s < S - 1; s++) { const xa = x0 + (s + 0.5) * sx + bw / 2, xb = x0 + (s + 1.5) * sx - bw / 2; for (let k = 0; k < N; k++) { const j = perm[s].indexOf(k); ctx.beginPath(); ctx.moveTo(xa, yOf(k)); ctx.lineTo(xb, yOf(j)); ctx.stroke(); } }
+    const lit = [3, 1, 1, 2, 2]; // a route
+    for (let s = 0; s < S - 1; s++) { const xa = x0 + (s + 0.5) * sx + bw / 2, xb = x0 + (s + 1.5) * sx - bw / 2, k = [3, 5, 6, 4][s], j = perm[s].indexOf(k); lightStroke(ctx, [[xa, yOf(k)], [xb, yOf(j)]], 0.85, 2.5); }
+    for (let s = 0; s < S; s++) for (let p = 0; p < N; p += 2) { const x = x0 + (s + 0.5) * sx - bw / 2; ctx.fillStyle = '#fff'; ctx.strokeStyle = C.ink; ctx.lineWidth = 1; ctx.fillRect(x, yOf(p) - 4, bw, dy + 8); ctx.strokeRect(x, yOf(p) - 4, bw, dy + 8); } },
+  wb(f) { const { ctx, W, H } = f, X = x => W * 0.04 + x * W * 0.92, Y = y => H * 0.1 + (1 - y) * H * 0.78, D = (x, c) => 0.9 / (1 + ((x - c) / 0.03) ** 2);
+    ctx.strokeStyle = C.rule; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(1), Y(0)); ctx.stroke();
+    [0.16, 0.39, 0.62, 0.85].forEach((c, i) => { ctx.setLineDash([2, 3]); ctx.strokeStyle = '#aaa'; ctx.beginPath(); ctx.moveTo(X(c), Y(0)); ctx.lineTo(X(c), Y(1)); ctx.stroke(); ctx.setLineDash([]);
+      curve(ctx, x => D(x, c + [0.01, -0.03, 0.05, 0.0][i]), 0, 1, X, Y, i % 2 ? C.light : C.ink, 1.7, 400); }); },
+  gpp(f) { drawHex(f, 'ring', 0.95); }
 };
 
-/* ====================================================================== hex-mesh generator (used by hero and icons) */
-function hexMesh(svg, W, H, size, opts = {}) {
-  const ns = 'http://www.w3.org/2000/svg', g = document.createElementNS(ns, 'g');
-  const w = Math.sqrt(3) * size, edges = new Map(), key = (a, b) => { const k1 = a.map(v => v.toFixed(1)).join(','), k2 = b.map(v => v.toFixed(1)).join(','); return k1 < k2 ? k1 + '|' + k2 : k2 + '|' + k1; };
-  const cols = Math.ceil(W / w) + 1, rows = Math.ceil(H / (1.5 * size)) + 1, cells = [];
-  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-    const cx = c * w + (r % 2) * w / 2 + (opts.ox || 0), cy = r * 1.5 * size + (opts.oy || 0);
-    const v = []; for (let i = 0; i < 6; i++) { const a = PI / 3 * i - PI / 2; v.push([cx + size * Math.cos(a), cy + size * Math.sin(a)]); }
-    cells.push({ cx, cy, v });
-    for (let i = 0; i < 6; i++) { const a = v[i], b = v[(i + 1) % 6]; edges.set(key(a, b), [a, b]); }
-  }
-  for (const [, [a, b]] of edges) {
-    const l = document.createElementNS(ns, 'line'); l.setAttribute('x1', a[0]); l.setAttribute('y1', a[1]); l.setAttribute('x2', b[0]); l.setAttribute('y2', b[1]);
-    l.setAttribute('stroke', opts.stroke || '#c9c0b0'); l.setAttribute('stroke-width', opts.sw || 2.4); l.setAttribute('stroke-linecap', 'round'); g.appendChild(l);
-    if (opts.tbu) { const m = document.createElementNS(ns, 'rect'), mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / PI;
-      m.setAttribute('x', mx - opts.tbu / 2); m.setAttribute('y', my - 2.2); m.setAttribute('width', opts.tbu); m.setAttribute('height', 4.4); m.setAttribute('rx', 1.5);
-      m.setAttribute('fill', '#9a9286'); m.setAttribute('transform', `rotate(${ang} ${mx} ${my})`); g.appendChild(m); }
-  }
-  svg.appendChild(g);
-  return cells;
+/* ----- hexagonal mesh (shared by the hero figure and a thumbnail) ----- */
+function hexEdges(cols, rows, R) {
+  const cells = [], edges = new Map(), dx = Math.sqrt(3) * R, dy = 1.5 * R;
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols - (r % 2 ? 1 : 0); c++) cells.push([c * dx + (r % 2 ? dx / 2 : 0), r * dy]);
+  const key = (a, b) => { const k1 = a.map(v => v.toFixed(1)).join(','), k2 = b.map(v => v.toFixed(1)).join(','); return k1 < k2 ? k1 + '|' + k2 : k2 + '|' + k1; };
+  cells.forEach(([x, y], ci) => { const v = Array.from({ length: 6 }, (_, k) => [x + R * Math.cos(PI / 6 + k * PI / 3), y + R * Math.sin(PI / 6 + k * PI / 3)]);
+    for (let k = 0; k < 6; k++) { const a = v[k], b = v[(k + 1) % 6], K = key(a, b); if (!edges.has(K)) edges.set(K, { a, b, id: edges.size }); } cells[ci].push(v); });
+  return { cells, edges: [...edges.values()], key };
 }
-const PI = Math.PI;
-function drawPath(svg, pts, color, width, cls) {
-  const ns = 'http://www.w3.org/2000/svg', p = document.createElementNS(ns, 'polyline');
-  p.setAttribute('points', pts.map(q => q.join(',')).join(' ')); p.setAttribute('fill', 'none'); p.setAttribute('stroke', color);
-  p.setAttribute('stroke-width', width); p.setAttribute('stroke-linejoin', 'round'); p.setAttribute('stroke-linecap', 'round'); if (cls) p.setAttribute('class', cls);
-  svg.appendChild(p); return p;
-}
-function glowDefs(svg) {
-  svg.insertAdjacentHTML('afterbegin', `<defs><filter id="gl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`);
+const CONFIGS = {
+  ring: { note: 'The units around one cell close a loop, and the unit it shares with the route running past it is set to an intermediate state that couples the two: a ring resonator.' },
+  delay: { note: 'A long route that weaves through the mesh. Every extra unit on the path adds about 12 ps of delay, so the same mesh gives a programmable delay line.' },
+  split: { note: 'Two units at the branching points are set to intermediate states and share the input equally between three outputs, the start of a beamforming network.' }
+};
+function drawHex(f, mode, scaleFrac = 1) {
+  const { ctx, W, H } = f, cols = 5, rows = 4;
+  const R = Math.min(W / ((cols + 0.4) * Math.sqrt(3)), H / (rows * 1.5 + 0.8)) * scaleFrac;
+  const mesh = hexEdges(cols, rows, R), mw = (cols) * Math.sqrt(3) * R, mh = (rows - 1) * 1.5 * R + 2 * R;
+  const ox = (W - mw) / 2 + Math.sqrt(3) * R / 2, oy = (H - mh) / 2 + R;
+  const P = ([x, y]) => [ox + x, oy + y];
+  const lit = new Map();
+  const V = (ci, k) => mesh.cells[ci][2][k];
+  const route = (pts, pw) => { for (let i = 1; i < pts.length; i++) { const K = mesh.key(V(...pts[i - 1]), V(...pts[i])); lit.set(K, Math.max(lit.get(K) || 0, pw)); } };
+  const zig = (cells, rev = false) => { const out = []; for (const c of cells) { const t = rev ? [[c, 0], [c, 1], [c, 2]] : [[c, 2], [c, 1], [c, 0]]; out.push(...t); } return out; };
+  // cells: row 0 = 0..4, row 1 = 5..8, row 2 = 9..13, row 3 = 14..17; vertex k at angle 30° + 60°k (y down)
+  if (mode === 'ring') {
+    route([[7, 0], [7, 1], [7, 2], [7, 3]], 0.85); route([[7, 4], [7, 5], [7, 0]], 0.85);
+    route([[0, 2], [0, 1], [0, 0], [1, 1], [1, 0], [2, 1], [2, 0], [2, 5], [3, 4], [3, 5], [4, 4], [4, 5]], 1);
+  }
+  if (mode === 'delay') {
+    route(zig([0, 1, 2, 3]).concat([[4, 2], [4, 1], [8, 0]]), 0.9);
+    route([[8, 0]].concat(zig([8, 7, 6, 5], true)), 0.9);
+    route([[5, 2], [9, 3], [9, 2], [9, 1], [9, 0]].concat(zig([10, 11, 12, 13])), 0.9);
+  }
+  if (mode === 'split') {
+    route(zig([5]).concat([[6, 1]]), 1);
+    route([[6, 1], [6, 0], [7, 1]], 0.67); route([[7, 1], [7, 0], [8, 1], [8, 0], [13, 5]], 0.33);
+    route([[7, 1], [11, 5], [11, 0], [12, 1], [12, 0], [13, 1], [13, 0]], 0.33);
+    route([[10, 5], [10, 0], [15, 3], [15, 2], [15, 1]], 0.33);
+  }
+  for (const e of mesh.edges) { const a = P(e.a), b = P(e.b); core(ctx, [a, b], Math.max(3, R * 0.11)); }
+  for (const e of mesh.edges) { const p = lit.get(mesh.key(e.a, e.b)); if (p) lightStroke(ctx, [P(e.a), P(e.b)], p, Math.max(2.5, R * 0.1)); }
+  for (const e of mesh.edges) { const a = P(e.a), b = P(e.b), mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, ang = Math.atan2(b[1] - a[1], b[0] - a[0]), l = R * 0.32;
+    ctx.save(); ctx.translate(mx, my); ctx.rotate(ang); ctx.fillStyle = C.heat; ctx.fillRect(-l / 2, -Math.max(1.5, R * 0.035), l, Math.max(3, R * 0.07)); ctx.restore(); }
 }
 
-/* hero: hexagonal waveguide mesh with its tunable basic units */
-hexMesh(document.getElementById('mesh'), 560, 360, 38, { ox: 12, oy: 20, tbu: 16, sw: 3 });
+let MODE = 'ring';
+if (window.innerWidth < 820) document.getElementById('mesh').setAttribute('height', Math.round(Math.min(330, window.innerWidth * 0.68)));
+const FM = fig('mesh', f => drawHex(f, MODE));
+const setMode = id => { MODE = id.slice(2); ['m-ring', 'm-delay', 'm-split'].forEach(b => document.getElementById(b).classList.toggle('on', b === id));
+  document.getElementById('meshnote').textContent = CONFIGS[MODE].note; FM.redraw(); };
+['m-ring', 'm-delay', 'm-split'].forEach(b => document.getElementById(b).addEventListener('click', () => setMode(b)));
 
-/* ====================================================================== catalogue rendering */
-const grid = document.getElementById('grid'), filters = document.getElementById('filters');
-const cats = ['All', ...new Set(COMPONENTS.map(c => c.category)), 'Available'];
-let curCat = 'All', query = '';
-cats.forEach((c, i) => {
-  const b = document.createElement('button'); b.className = 'chip' + (i === 0 ? ' on' : ''); b.textContent = c; b.dataset.c = c;
-  b.onclick = () => { curCat = c; document.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === b)); render(); };
-  filters.insertBefore(b, document.getElementById('search'));
-});
-document.getElementById('search').addEventListener('input', e => { query = e.target.value.trim().toLowerCase(); render(); });
-function render() {
-  const list = COMPONENTS.filter(c =>
-    (curCat === 'All' || c.category === curCat || (curCat === 'Available' && c.status === 'available')) &&
-    (!query || (c.name + ' ' + c.summary + ' ' + c.tags.join(' ') + ' ' + c.category).toLowerCase().includes(query)));
-  grid.innerHTML = '';
-  for (const c of list) {
-    const ok = c.status === 'available';
-    const el = document.createElement(ok ? 'a' : 'div');
-    el.className = 'comp' + (ok ? '' : ' soon'); if (ok) el.href = c.href;
-    el.innerHTML = `<span class="badge ${ok ? 'ok' : 'soon'}">${ok ? 'Available' : 'Coming soon'}</span>
-      <div class="ill">${ICONS[c.icon] || ''}</div>
-      <div class="body"><span class="cat">${c.category}</span><h3>${c.name}</h3><p>${c.summary}</p>
-      <div class="meta">${c.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div></div>`;
-    grid.appendChild(el);
-  }
-  // procedural icons
-  grid.querySelectorAll('svg.hexsvg').forEach(s => { glowDefs(s); const cells = hexMesh(s, 240, 110, 20, { ox: 8, oy: 8, tbu: 9, sw: 2.6 }); const c = cells.reduce((b, q) => Math.hypot(q.cx - 120, q.cy - 55) < Math.hypot(b.cx - 120, b.cy - 55) ? q : b); drawPath(s, [...c.v, c.v[0]], '#ff4d6d', 3, 'flow').setAttribute('filter', 'url(#gl)'); });
-  grid.querySelectorAll('svg.mmisvg').forEach(s => {
-    // real 1×2 self-imaging pattern (paraxial modal sum), rendered into the MMI body
-    const NZ = 200, NX = 64, M = 14, w0 = 0.09, cv = document.createElement('canvas'); cv.width = NZ; cv.height = NX;
-    const cx = cv.getContext('2d'), im = cx.createImageData(NZ, NX), c = [], pts = 200;
-    for (let n = 0; n < M; n++) { let a = 0; for (let k = 0; k < pts; k++) { const x = (k + 0.5) / pts - 0.5; a += Math.SQRT2 * Math.sin((n + 1) * PI * (x + 0.5)) * Math.exp(-((x / w0) ** 2)); } c.push(a / pts); }
-    const I = new Float32Array(NZ * NX); let mx = 0;
-    for (let j = 0; j < NZ; j++) { const z = (j + 0.5) / NZ * 3 / 8; for (let i = 0; i < NX; i++) { const x = (i + 0.5) / NX - 0.5; let re = 0, imv = 0; for (let n = 0; n < M; n++) { const ph = -n * (n + 2) * PI / 3 * z, v = c[n] * Math.SQRT2 * Math.sin((n + 1) * PI * (x + 0.5)); re += v * Math.cos(ph); imv += v * Math.sin(ph); } const v = re * re + imv * imv; I[j * NX + i] = v; if (v > mx) mx = v; } }
-    const pal = [[0,[251,249,244]],[0.35,[240,196,176]],[0.65,[205,80,48]],[1,[110,22,10]]];
-    const col = t => { for (let k = 1; k < pal.length; k++) if (t <= pal[k][0]) { const u = (t - pal[k - 1][0]) / (pal[k][0] - pal[k - 1][0]), a = pal[k - 1][1], b = pal[k][1]; return a.map((v, q) => v + (b[q] - v) * u); } return pal[pal.length - 1][1]; };
-    for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) { const cc = col(Math.pow(I[j * NX + i] / mx, 0.6)), k = (i * NZ + j) * 4; im.data[k] = cc[0]; im.data[k + 1] = cc[1]; im.data[k + 2] = cc[2]; im.data[k + 3] = 255; }
-    cx.putImageData(im, 0, 0);
-    s.innerHTML = `<g fill="none" stroke-width="4"><path d="M10 55 H70 M170 39.5 H230 M170 70.5 H230" stroke="${WG}"/>
-      <path d="M10 55 H70" stroke="${LT}" stroke-width="3" class="flow"/><path d="M170 39.5 H230 M170 70.5 H230" stroke="${LT}" stroke-width="3" class="flow"/></g>
-      <image href="${cv.toDataURL()}" x="70" y="24" width="100" height="62" preserveAspectRatio="none"/>
-      <rect x="70" y="24" width="100" height="62" rx="2" fill="none" stroke="#9a9286" stroke-width="1.5"/>`;
-  });
-  grid.querySelectorAll('svg.ffsvg').forEach(s => {
-    const ns = 'http://www.w3.org/2000/svg';
-    for (let i = 0; i < 5; i++) { const p = document.createElementNS(ns, 'path'); p.setAttribute('d', `M10 ${15 + i * 20} H230`); p.setAttribute('stroke', '#9a9286'); p.setAttribute('stroke-width', 3); s.appendChild(p); }
-    for (let col = 0; col < 7; col++) for (let r = (col % 2); r < 4; r += 2) { const x = 40 + col * 27, y = 15 + r * 20; const m = document.createElementNS(ns, 'rect'); m.setAttribute('x', x - 8); m.setAttribute('y', y - 3); m.setAttribute('width', 16); m.setAttribute('height', 26); m.setAttribute('rx', 2); m.setAttribute('fill', '#2a3546'); m.setAttribute('stroke', '#5c6c84'); s.appendChild(m); }
-    // light path routed through the mesh: enters waveguide 0 and is switched down one waveguide at each
-    // MZI set to the cross state until it reaches waveguide 3; the remaining MZIs on its way are in bar state
-    let r = 0, d = 'M10 15'; const target = 3;
-    for (let col = 0; col < 7; col++) {
-      const x = 40 + col * 27, top = (col % 2 === r % 2) ? r : r - 1;   // the MZI in this column that touches row r covers rows top, top+1
-      if (r < target && top === r) { d += ` H${x - 8} L${x + 8} ${15 + (r + 1) * 20}`; r++; }
-    }
-    d += ' H230';
-    const p = document.createElementNS(ns, 'path'); p.setAttribute('d', d); p.setAttribute('stroke', '#c23b22'); p.setAttribute('stroke-width', 2.5); p.setAttribute('stroke-linejoin', 'round'); p.setAttribute('class', 'flow'); p.setAttribute('fill', 'none'); s.appendChild(p);
-  });
-  document.getElementById('empty').hidden = list.length > 0;
-}
-render();
+for (const [, id] of ITEMS) fig('th-' + id, TH[id]);
+start(() => setMode('m-ring'));
+})();
 </script>
 </body>
 </html>
