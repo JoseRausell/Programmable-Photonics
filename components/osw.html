@@ -1150,7 +1150,7 @@ let tA = 0, last = performance.now();
       const dn = sbendCell(2 * R + 4, -(P / 2 - 1), R), up = sbendCell(2 * R + 4, P / 2 - 1, R), ex = dn.e.x, h = heaterCell(Lh);
       let x = 0;
       if (ext) { const Le = Lh + 20; path(c, 'WG', 0.45, 0, 0, 0, [['s', Le]]); path(c, 'WG', 0.45, 0, -P, 0, [['s', Le]]); c.ref(h, 10, 0); c.label('φ', 10 + Lh / 2, 6); x = Le; }
-      const stage = () => { c.ref(dn, x, 0); c.ref(up, x, -P); x += ex; c.ref(mmi, x + 10, -P / 2); x += Lm + 20; c.ref(up, x, -P / 2 - 1); c.ref(dn, x, -P / 2 + 1); x += ex; };
+      const stage = () => { c.ref(dn, x, 0); c.ref(up, x, -P); x += ex; c.ref(mmi, x + 10, -P / 2); x += Lm + 20; c.ref(up, x, -P / 2 + 1); c.ref(dn, x, -P / 2 - 1); x += ex; };
       stage(); const La = Lh + 20; path(c, 'WG', 0.45, x, 0, 0, [['s', La]]); path(c, 'WG', 0.45, x, -P, 0, [['s', La]]); c.ref(h, x + 10, 0); c.label('θ', x + 10 + Lh / 2, 6); x += La; stage();
       c.L = x; c.rect('DEVREC', 0, -P - 2, x, 8); return c;
     });
@@ -1212,8 +1212,8 @@ let tA = 0, last = performance.now();
       G.path(top, 'WG', 0.45, ox + L, oy - PP, 0, [['r', R], ['s', i < N - 1 ? H - PP - R - e : 40]]);
       G.path(top, 'WG', 0.45, ox + L, oy, 0, [['s', j < N - 1 ? Wc + xcin - e - L : 30]]);
       if (j === 0) { G.path(top, 'WG', 0.45, ox + xcin - e - 40, oy, 0, [['s', 40]]); top.port(`in${i + 1}`, ox + xcin - e - 40, oy, 180); }
-      if (j === N - 1) top.label(`drain ${i + 1}`, ox + L + 45, oy);
-      if (i === 0) G.path(top, 'WG', 0.45, ox + xcin, oy + e, 90, [['s', 20]]);
+      if (j === N - 1) { top.label(`drain ${i + 1}`, ox + L + 45, oy); top.port(`drain${i + 1}`, ox + L + 30, oy, 0); }
+      if (i === 0) { G.path(top, 'WG', 0.45, ox + xcin, oy + e, 90, [['s', 20]]); top.port(`add${j + 1}`, ox + xcin, oy + e + 20, 90); }
       if (i === N - 1) top.port(`out${j + 1}`, ox + L + R, oy - PP - R - 40, 270);
       top.label(NET.cell[i][j] ? `DROP ${i + 1}→${j + 1}` : `(${i + 1},${j + 1})`, ox + L / 2, oy - PP / 2);
     }

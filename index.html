@@ -184,11 +184,20 @@ const TH = {
   adddrop(f) { const { ctx, W, H } = f, X = x => W * 0.05 + x * W * 0.9, Y = y => H * 0.12 + (1 - y) * H * 0.76, A = 0.996, r = 0.97;
     const q = x => { const c = Math.cos(2 * PI * 2.2 * x), D = 1 - 2 * r * r * A * c + (r * r * A) ** 2; return [(r * r * A * A - 2 * r * r * A * c + r * r) / D, (1 - r * r) ** 2 * A / D]; };
     curve(ctx, x => q(x)[0], 0.02, 0.98, X, Y, C.ink, 1.8, 900); curve(ctx, x => q(x)[1], 0.02, 0.98, X, Y, C.light, 1.8, 900); },
-  pd(f) { const { ctx, W, H } = f, cx0 = W / 2, cy = H / 2, s = H * 0.3; let sd = 11; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
-    const gs = () => Math.sqrt(-2 * Math.log(rnd() + 1e-9)) * Math.cos(2 * PI * rnd());
-    ctx.strokeStyle = C.rule; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx0 - H * 0.6, cy); ctx.lineTo(cx0 + H * 0.6, cy); ctx.moveTo(cx0, cy - H * 0.45); ctx.lineTo(cx0, cy + H * 0.45); ctx.stroke();
-    ctx.fillStyle = 'rgba(208,48,42,0.5)';
-    for (let k = 0; k < 4; k++) { const t = PI / 4 + k * PI / 2, e = 0.12; for (let i = 0; i < 45; i++) { const x = Math.cos(t) + 0.08 * gs(), y = Math.sin(t + e) + 0.08 * gs(); ctx.beginPath(); ctx.arc(cx0 + x * s, cy - y * s, 1.8, 0, 2 * PI); ctx.fill(); } } },
+  pd(f) { const { ctx, W, H } = f, cy = H / 2, x0 = W * 0.06, xt = W * 0.3, xg0 = W * 0.38, xg1 = W * 0.8, gh = H * 0.3, sh = H * 0.62;
+    // silicon slab with p and n contact regions, germanium on top, light absorbed along it
+    ctx.fillStyle = '#ece8f6'; ctx.fillRect(xt, cy - sh / 2, xg1 + W * 0.06 - xt, sh);
+    ctx.fillStyle = 'rgba(214,140,60,0.28)'; ctx.fillRect(xg0 - 6, cy - sh / 2, xg1 - xg0 + 12, sh * 0.2); ctx.fillRect(xg0 - 6, cy + sh / 2 - sh * 0.2, xg1 - xg0 + 12, sh * 0.2);
+    core(ctx, [[x0, cy], [xt, cy]], 6);
+    ctx.fillStyle = C.si; ctx.beginPath(); ctx.moveTo(xt, cy - 3); ctx.lineTo(xg0, cy - gh / 2 + 2); ctx.lineTo(xg0, cy + gh / 2 - 2); ctx.lineTo(xt, cy + 3); ctx.fill();
+    lightStroke(ctx, [[x0, cy], [xt, cy]], 1, 4);
+    const gr = ctx.createLinearGradient(xg0, 0, xg1, 0); gr.addColorStop(0, 'rgba(208,48,42,0.85)'); gr.addColorStop(0.35, 'rgba(208,48,42,0.35)'); gr.addColorStop(1, 'rgba(208,48,42,0.02)');
+    ctx.fillStyle = '#5f8f8c'; ctx.fillRect(xg0, cy - gh / 2, xg1 - xg0, gh); ctx.fillStyle = gr; ctx.fillRect(xg0, cy - gh / 2, xg1 - xg0, gh);
+    ctx.fillStyle = 'rgba(70,90,150,0.85)';   // metal contacts: n on the germanium, p on the slab (top and bottom)
+    ctx.fillRect(xg0 + 8, cy - 3, xg1 - xg0 - 16, 6);
+    ctx.fillRect(xg0, cy - sh / 2 + 3, xg1 - xg0, 7); ctx.fillRect(xg0, cy + sh / 2 - 10, xg1 - xg0, 7);
+    label(ctx, 'Ge', xg1 + 6, cy, 'left', 'middle', C.ink); label(ctx, 'p', xg1 + 6, cy - sh / 2 + 7, 'left', 'middle'); label(ctx, 'p', xg1 + 6, cy + sh / 2 - 7, 'left', 'middle');
+    label(ctx, 'light in', x0, cy - 10, 'left', 'bottom'); },
   ff(f) { const { ctx, W, H } = f, N = 6, x0 = W * 0.08, x1 = W * 0.92, y0 = H * 0.16, y1 = H * 0.84, dy = (y1 - y0) / (N - 1), cw = (x1 - x0) / (N + 0.4), bw = Math.min(cw * 0.55, 26);
     ctx.strokeStyle = C.si; ctx.lineWidth = 3; for (let k = 0; k < N; k++) { ctx.beginPath(); ctx.moveTo(x0, y0 + k * dy); ctx.lineTo(x1, y0 + k * dy); ctx.stroke(); }
     lightStroke(ctx, [[x0, y0 + 2 * dy], [x0 + cw * 0.7, y0 + 2 * dy], [x0 + cw * 1.0, y0 + 3 * dy], [x0 + cw * 2.6, y0 + 3 * dy], [x0 + cw * 3.0, y0 + 4 * dy], [x1, y0 + 4 * dy]], 0.8, 3);

@@ -1295,7 +1295,7 @@ requestAnimationFrame(frame);
       const dn = sbendCell(2 * R + 4, -(P / 2 - 1), R), up = sbendCell(2 * R + 4, P / 2 - 1, R), ex = dn.e.x, h = heaterCell(Lh);
       let x = 0;
       if (ext) { const Le = Lh + 20; path(c, 'WG', 0.45, 0, 0, 0, [['s', Le]]); path(c, 'WG', 0.45, 0, -P, 0, [['s', Le]]); c.ref(h, 10, 0); c.label('φ', 10 + Lh / 2, 6); x = Le; }
-      const stage = () => { c.ref(dn, x, 0); c.ref(up, x, -P); x += ex; c.ref(mmi, x + 10, -P / 2); x += Lm + 20; c.ref(up, x, -P / 2 - 1); c.ref(dn, x, -P / 2 + 1); x += ex; };
+      const stage = () => { c.ref(dn, x, 0); c.ref(up, x, -P); x += ex; c.ref(mmi, x + 10, -P / 2); x += Lm + 20; c.ref(up, x, -P / 2 + 1); c.ref(dn, x, -P / 2 - 1); x += ex; };
       stage(); const La = Lh + 20; path(c, 'WG', 0.45, x, 0, 0, [['s', La]]); path(c, 'WG', 0.45, x, -P, 0, [['s', La]]); c.ref(h, x + 10, 0); c.label('θ', x + 10 + Lh / 2, 6); x += La; stage();
       c.L = x; c.rect('DEVREC', 0, -P - 2, x, 8); return c;
     });

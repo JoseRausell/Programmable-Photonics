@@ -925,7 +925,7 @@ let tA = 0, last = performance.now();
       const dn = sbendCell(2 * R + 4, -(P / 2 - 1), R), up = sbendCell(2 * R + 4, P / 2 - 1, R), ex = dn.e.x, h = heaterCell(Lh);
       let x = 0;
       if (ext) { const Le = Lh + 20; path(c, 'WG', 0.45, 0, 0, 0, [['s', Le]]); path(c, 'WG', 0.45, 0, -P, 0, [['s', Le]]); c.ref(h, 10, 0); c.label('φ', 10 + Lh / 2, 6); x = Le; }
-      const stage = () => { c.ref(dn, x, 0); c.ref(up, x, -P); x += ex; c.ref(mmi, x + 10, -P / 2); x += Lm + 20; c.ref(up, x, -P / 2 - 1); c.ref(dn, x, -P / 2 + 1); x += ex; };
+      const stage = () => { c.ref(dn, x, 0); c.ref(up, x, -P); x += ex; c.ref(mmi, x + 10, -P / 2); x += Lm + 20; c.ref(up, x, -P / 2 + 1); c.ref(dn, x, -P / 2 - 1); x += ex; };
       stage(); const La = Lh + 20; path(c, 'WG', 0.45, x, 0, 0, [['s', La]]); path(c, 'WG', 0.45, x, -P, 0, [['s', La]]); c.ref(h, x + 10, 0); c.label('θ', x + 10 + Lh / 2, 6); x += La; stage();
       c.L = x; c.rect('DEVREC', 0, -P - 2, x, 8); return c;
     });
@@ -963,9 +963,15 @@ let tA = 0, last = performance.now();
     c.poly('HEATER', [[A[0] + n[0], A[1] + n[1]], [B[0] + n[0], B[1] + n[1]], [B[0] - n[0], B[1] - n[1]], [A[0] - n[0], A[1] - n[1]]]); c.box('HEATER', B[0], B[1], 6, 6); c.box('METAL', B[0], B[1], 7, 7); G.vias(c, B[0] - 2.5, B[1] - 2.5, B[0] + 2.5, B[1] + 2.5); }
   function ringCell(R, side) {   // ring with heater: on top (modulators) or on the left side wall (weight rings)
     const c = new G.Cell(`RING_R${R}_${side ? 'SIDEHTR' : 'TOPHTR'}`); G.sector(c, 'WG', 0, 0, R, w, 0, 2 * Math.PI);
-    const [a0, a1, rh, wh] = side ? [130, 230, R + 1.6, 1.2] : [25, 155, R, 1.6];
+    const [a0, a1, rh, wh] = side ? [140, 220, R + 1.6, 1.2] : [25, 155, R, 1.6];
     G.sector(c, 'HEATER', 0, 0, rh, wh, a0 * Math.PI / 180, a1 * Math.PI / 180);
-    for (const a of [a0, a1]) stub(c, 0, 0, a * Math.PI / 180, rh, rh + 7, wh);
+    if (!side) for (const a of [a0, a1]) stub(c, 0, 0, a * Math.PI / 180, rh, rh + 7, wh);
+    else for (const a of [a0, a1]) {   // side heater: leads run left between the two buses instead of crossing them
+      const t = a * Math.PI / 180, A = [rh * Math.cos(t), rh * Math.sin(t)], B = [-(rh + 7), Math.sign(Math.sin(t)) * Math.min(4.5, R * 0.5)];
+      const L = Math.hypot(B[0] - A[0], B[1] - A[1]), n = [-(B[1] - A[1]) / L * wh / 2, (B[0] - A[0]) / L * wh / 2];
+      c.poly('HEATER', [[A[0] + n[0], A[1] + n[1]], [B[0] + n[0], B[1] + n[1]], [B[0] - n[0], B[1] - n[1]], [A[0] - n[0], A[1] - n[1]]]);
+      c.box('HEATER', B[0], B[1], 5, 5); c.box('METAL', B[0], B[1], 6, 6); G.vias(c, B[0] - 2, B[1] - 2, B[0] + 2, B[1] + 2);
+    }
     return c;
   }
   function build() {
@@ -979,7 +985,7 @@ let tA = 0, last = performance.now();
     top.label('input modulators (all-pass)', xm + M * pitch / 2, 2 * R + 30); top.label('weight bank (add-drop)', xw + M * pitch / 2, yd + 18);
     // drop bus: light travels to the left, loops over the top to the drop photodiode
     G.path(top, 'WG', w, xend, yd, 180, [['s', xend - (xw - 20)], ['r', 15], ['s', yTop - yd - 30], ['r', 15], ['s', xpd - 24 - (xw - 20)]]);
-    top.label('add (unused)', xend + 14, yd);
+    top.label('add (unused)', xend + 14, yd); top.port('add', xend, yd, 0);
     G.bpdPair(top, Object.assign(G.geCell(15, 4, 'GE_PD_L15_W4'), { L: 15 }), xpd, Y, Y, xpd + 85, ['+V', 'y', '−V'], G.padCell(70));
     top.label('drop', xpd - 40, yTop + 6); top.label('through', xpd - 40, 6);
     return top;
